@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Stem &amp; Tab Studio v3.11.7 Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #0f131b;
+      --border: #242c3b;
+      --border-hi: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --danger: #dc2626;
+      --solo: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 1160px;
+      margin-inline: auto;
+    }
+    h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+    }
+    .badge.ok { color: #86efac; border-color: #166534; background: #052e16; }
+    .badge.warn { color: #fde68a; border-color: #92400e; background: #451a03; }
+
+    /* STEP CARDS */
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sub-panel {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .sub-title {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* STICKY TRANSPORT */
+    .sticky-transport {
+      position: relative;
+      margin: 0;
+      background: #161d2b;
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    /* CONTROLS */
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    select, input[type="text"], input[type="password"], input[type="number"], button {
+      background: #1e2532;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 500; transition: background 0.15s, border-color 0.15s; }
+    button:hover { background: #2a3446; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.mute.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+    button.solo.active { background: var(--solo); border-color: var(--solo); color: #fff; }
+    button.danger { border-color: #7f1d1d; color: #fca5a5; }
+    button.danger:hover { background: #450a0a; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .inst-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .inst-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #1b2230;
+      border: 1px solid #334155;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .inst-chip:has(input:checked) {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+      font-weight: 600;
+    }
+    .inst-chip input { accent-color: #fff; margin: 0; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .field select { font-size: 13px; padding: 7px 9px; }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 7px 14px;
+      margin-top: 8px;
+    }
+    .check-grid label, .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #d1d5db;
+      cursor: pointer;
+    }
+    .check-grid input[type="checkbox"], .check-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .legend-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #0a0d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .legend-box summary { cursor: pointer; color: #93c5fd; font-weight: 600; font-size: 12px; }
+    .legend-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .legend-box li { margin-bottom: 3px; }
+    .legend-box strong { color: #e5e7eb; }
+
+    .dropzone {
+      border: 2px dashed #3b4659;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--card-2);
+    }
+    .dropzone.drag { border-color: var(--accent); background: #172033; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 9px;
+      background: #0b0f17;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      transition: width 0.25s;
+    }
+
+    .stem-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 38px 38px auto;
+      gap: 7px;
+      align-items: center;
+      margin: 7px 0;
+    }
+    .stem-dl-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .stem-dl-btn {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: #172033;
+      border: 1px solid #2b3a55;
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stem-dl-btn:hover { background: #1e293b; color: #fff; }
+    .stem-dl-btn.disabled { opacity: 0.35; pointer-events: none; }
+    .bulk-dl-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      margin: 10px 0 8px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* TAB VIEWPORT */
+    #tab-viewport {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 62vh;
+      min-height: 260px;
+      overflow-y: auto;
+      overflow-x: auto;
+      position: relative;
+      border: 1px solid #cbd5e1;
+    }
+    #tab-viewport.expanded { max-height: 82vh; }
+    #tab-container { position: relative; width: 100%; }
+    .at-cursor-bar { background: rgba(59, 130, 246, 0.16); border-radius: 4px; }
+    .at-cursor-beat {
+      background: rgba(37, 99, 235, 0.95);
+      width: 3px;
+      border-radius: 2px;
+      box-shadow: 0 0 6px rgba(37, 99, 235, 0.55);
+    }
+    .at-selection div { background: rgba(59, 130, 246, 0.14); }
+    .at-highlight * { fill: #2563eb !important; stroke: #2563eb !important; }
+
+    #ascii-container {
+      display: none;
+      background: #0b0d11;
+      color: #e5e7eb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 62vh;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+    .tab-subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      margin: 10px 0;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .muted { font-size: 12px; color: var(--muted); }
+    a.dl-link {
+      color: #60a5fa;
+      font-size: 12px;
+      text-decoration: none;
+      padding: 5px 9px;
+      border: 1px solid #2b3a55;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    a.dl-link.highlight { background: #172554; border-color: #3b82f6; color: #bfdbfe; }
+    a.dl-link:hover { background: #1e293b; }
+
+    .engine-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .sections-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: var(--card-2);
+      border: 1px solid #1e3a8a;
+      border-radius: 8px;
+    }
+    .sec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1b2230;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 3px 6px 3px 10px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .sec-chip button {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 12px;
+      color: inherit;
+    }
+    .sec-chip button:hover { color: #60a5fa; background: transparent; }
+    .sections-editor {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #0d121c;
+      border: 1px solid #2563eb;
+      border-radius: 10px;
+    }
+    .sec-edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .sec-edit-row input[type="text"] { width: 190px; padding: 5px 8px; font-size: 12.5px; }
+    .sec-edit-row input[type="number"] { width: 76px; padding: 5px 7px; font-size: 12.5px; text-align: right; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0f131b;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    details summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+
+    /* MODALS */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 480px;
+      width: 100%;
+    }
+    .qr-frame { background: #fff; display: inline-block; padding: 12px; border-radius: 12px; margin: 10px 0; }
+    .qr-frame svg { width: 185px; height: 185px; display: block; }
+    code.cmd {
+      display: block;
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      color: #93c5fd;
+      word-break: break-all;
+      margin-top: 8px;
+      text-align: left;
+    }
+    body[data-ui-mode="auto"] .manual-or-pro, body:not([data-ui-mode="pro"]) .pro-only { display:none !important; }
+    .sticky-controls { position:sticky; top:0; z-index:40; background:var(--bg); padding:4px 0 8px; margin-bottom:10px; }
+    #seek-bar { min-width:80px; cursor:pointer; touch-action:pan-y; }
+    .mode-strip { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 14px; margin:0 0 6px; background:var(--card); border:1px solid var(--border); border-radius:8px; }
+    .mode-strip button[aria-pressed="true"] { background:#2563eb; color:white; border-color:#60a5fa; }
+  </style>
+</head>
+<body data-ui-mode="auto">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="row">
+      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.11.7 PRO</span></h1>
+      <span id="hw-badge" class="badge">Connessione...</span>
+      <span id="hf-badge" class="badge" style="display:none;cursor:pointer;" title="Clicca per configurare il token Hugging Face"></span>
+    </div>
+    <div class="row" id="pc-controls" style="display:none;">
+      <button id="settings-open-btn" class="sm">🔑 Motori &amp; Token HF</button>
+      <button id="qr-open-btn" class="sm">📱 Android</button>
+      <button id="update-yt-btn" class="sm" title="Aggiorna yt-dlp se YouTube dà errore">🔄 YouTube</button>
+      <button id="shutdown-btn" class="sm danger">⏻ Chiudi</button>
+    </div>
+  </div>
+
+  <div class="sticky-controls" id="sticky-controls">
+  <div class="mode-strip" role="group" aria-label="Modalità di utilizzo">
+    <strong>Modalità</strong>
+    <button type="button" class="sm" id="ui-mode-auto" aria-pressed="true">Auto</button>
+    <button type="button" class="sm" id="ui-mode-manual" aria-pressed="false">Manuale</button>
+    <button type="button" class="sm" id="ui-mode-pro" aria-pressed="false">Pro</button>
+    <span id="ui-mode-description" class="muted" aria-live="polite"></span>
+  </div>
+  <!-- TRASPORTO STICKY (resta visibile mentre scorri Mixer e Tab) -->
+  <div class="sticky-transport" id="transport-card" style="display:none;">
+    <div class="row" style="justify-content: space-between;">
+      <div class="row">
+        <button id="play-btn" class="primary" style="min-width: 96px;">▶ Play</button>
+        <button id="stop-btn" title="Ferma mantenendo la posizione">⏹ Stop</button>
+        <button id="rewind-btn" class="sm" title="Torna all’inizio" aria-label="Torna all’inizio">⏮</button>
+      </div>
+      <div class="row">
+        <button id="loop-a-btn" class="sm">A: --</button>
+        <button id="loop-b-btn" class="sm">B: --</button>
+        <button id="loop-toggle-btn" class="sm">🔁 Loop</button>
+      </div>
+      <label class="muted">
+        Vel: <strong id="speed-val" style="color:#fff;">1.00x</strong>
+        <input id="speed-slider" type="range" min="0.5" max="1.25" step="0.05" value="1" style="width: 105px; vertical-align: middle;" />
+      </label>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+      <span id="time-cur" class="muted" style="width: 42px;">0:00</span>
+      <input id="seek-bar" aria-label="Posizione nel brano" type="range" min="0" max="100" step="0.1" value="0" style="flex: 1;" />
+      <span id="time-tot" class="muted" style="width: 42px; text-align:right;">0:00</span>
+    </div>
+    <div class="row" style="flex-wrap:wrap;margin-top:8px;gap:8px">
+      <label>Sorgente <select id="listen-source"><option value="audio">Audio</option><option value="midi">MIDI</option><option value="both">Audio + MIDI</option></select></label>
+      <label>Audio <input id="listen-audio" type="range" min="0" max="1" step=".05" value="1" style="width:75px"></label>
+      <label>MIDI <input id="listen-midi" type="range" min="0" max="1" step=".05" value="1" style="width:75px"></label>
+      <label><input id="listen-click" type="checkbox"> Metronomo</label>
+      <label class="pro-only">MIDI <select id="listen-variant"><option value="original">Originale (file MIDI)</option><option value="corrected">Corretto</option><option value="score">Tablatura</option></select></label>
+      <label class="pro-only">Prova <select id="listen-run"><option value="">Tab attiva</option></select></label>
+      <span id="listen-status" class="muted" role="status"></span>
+    </div>
+  </div>
+
+  </div>
+    <!-- ======================================================================= -->
+  <!-- PASSAGGIO 1: SCARICA & ANALIZZA (AUDIO E STEM)                          -->
+  <!-- ======================================================================= -->
+  <div class="step-card">
+    <details id="studio-panel" open>
+      <summary style="list-style:none;">
+        <div class="step-header" style="margin-bottom:0;">
+          <div class="step-title">
+            <span class="step-num">1</span>
+            <span>Scarica &amp; Analizza (Audio e Stem)</span>
+          </div>
+          <span class="muted">YouTube, Spotify, SoundCloud o file locale</span>
+        </div>
+      </summary>
+
+      <div style="margin-top: 14px;">
+        <div class="tabs-nav">
+          <button id="mode-url-btn" class="sm active">🔗 Link YouTube / Spotify / Ricerca</button>
+          <button id="mode-file-btn" class="sm">📁 File Audio dal PC</button>
+        </div>
+
+        <div id="pane-url">
+          <div class="row">
+            <input
+              id="url-input"
+              type="text"
+              placeholder="Incolla link YouTube, Spotify, SoundCloud... oppure 'Artista - Canzone'"
+              style="flex: 1; min-width: 240px;"
+            />
+            <input id="bpm-url-input" class="manual-or-pro" type="number" min="40" max="260" placeholder="BPM Auto" style="width: 100px;" />
+            <button id="analyze-url-btn" class="primary">⬇ Scarica e Analizza</button>
+          </div>
+        </div>
+
+        <div id="pane-file" style="display:none;">
+          <div id="dropzone" class="dropzone">
+            <div id="drop-label">Trascina qui un file <strong>MP3 / WAV / FLAC</strong> oppure clicca per sceglierlo</div>
+            <input id="file-input" type="file" accept="audio/*" style="display:none;" />
+          </div>
+          <div class="row" style="margin-top: 10px;">
+            <label class="muted manual-or-pro">BPM di riferimento (opzionale):</label>
+            <input id="bpm-file-input" class="manual-or-pro" type="number" min="40" max="260" placeholder="Auto" style="width: 95px;" />
+            <button id="analyze-file-btn" class="primary" disabled>🚀 Analizza File</button>
+          </div>
+        </div>
+
+        <!-- OPZIONI STEM & SEPARAZIONE AUDIO -->
+        <div class="sub-panel">
+          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+            <div class="sub-title" style="margin-bottom:0;">Stem Audio da esportare nel Mixer</div>
+            <div class="row" style="gap: 4px;">
+              <button type="button" class="sm" id="preset-stems-all">Tutti (6)</button>
+              <button type="button" class="sm" id="preset-stems-bass">Solo Basso</button>
+              <button type="button" class="sm" id="preset-stems-guitar">Solo Chitarra</button>
+              <button type="button" class="sm" id="preset-stems-rhythm">Basso + Batteria</button>
+            </div>
+          </div>
+          <div class="inst-chips">
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="bass" checked /> 🎸 Basso</label>
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="guitar" checked /> 🎸 Chitarra</label>
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="piano" checked /> 🎹 Piano</label>
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="drums" checked /> 🥁 Batteria</label>
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="vocals" checked /> 🎤 Voce</label>
+            <label class="inst-chip"><input type="checkbox" class="stem-chk" value="other" checked /> 🎺 Altro / Fiati</label>
+          </div>
+          <label class="check-row" style="margin-top: 8px;">
+            <input id="create-backing-check" type="checkbox" checked />
+            <span>🎼 Unisci gli stem NON selezionati in una singola traccia <strong>Base (Altri strumenti)</strong></span>
+          </label>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <div class="field manual-or-pro">
+              <label>Motore AI Separazione Audio</label>
+              <select id="separator-select">
+                <option value="bs_roformer">🏆 BS-RoFormer-SW (Massima qualità, 6 stem)</option>
+                <option value="demucs">🚀 Demucs htdemucs_6s (Più veloce, 6 stem)</option>
+              </select>
+            </div>
+            <div class="field manual-or-pro">
+              <label>Split Stereo Chitarra (Lead / Ritmica)</label>
+              <select id="guitar-split-select">
+                <option value="none">Standard (1 traccia chitarra)</option>
+                <option value="mid_side">Mid/Side (Centro=Lead / Lati=Ritmica)</option>
+                <option value="lr">Stereo L/R (Sinistra / Destra)</option>
+                <option value="roformer_ai">RoFormer AI — Lead / Rhythm (sperimentale)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-grid" style="margin-top: 10px;">
+            <label>
+              <input id="keep-versions-check" type="checkbox" checked />
+              <span>📚 Salva nuova versione (v2, v3...)</span>
+            </label>
+            <label class="pro-only">
+              <input id="roformer-fp32-check" type="checkbox" />
+              <span>🎚 BS-RoFormer FP32 (stabilità volume basso)</span>
+            </label>
+          </div>
+
+          <details class="sub-panel pro-only" style="margin-top: 10px; border-color: #1e3a8a;">
+            <summary style="color:#93c5fd;">✨ Modalità Ultra Studio (raffinamenti opzionali per massima qualità)</summary>
+            <div class="check-grid" style="margin-top: 8px;">
+              <label class="pro-only"><input id="roformer-ov4-check" type="checkbox" /> <span>💎 BS-RoFormer Overlap 4 (più preciso, ~2× tempo)</span></label>
+              <label class="pro-only"><input id="refine-bass-check" type="checkbox" /> <span>🎸 Raffina Basso (Ensemble SW + htdemucs_ft anti-cassa)</span></label>
+
+            </div>
+          </details>
+
+          <details class="legend-box pro-only">
+            <summary>ℹ️ Legenda Passaggio 1 (Audio &amp; Stem)</summary>
+            <ul>
+              <li><strong>Stem Audio da esportare:</strong> scegli quali tracce audio avere nel mixer. Con <strong>Base (Altri strumenti)</strong> attiva, gli strumenti non spuntati vengono uniti in una traccia unica di accompagnamento.</li>
+              <li><strong>Motore AI Separazione Audio:</strong> <code>BS-RoFormer-SW</code> offre la separazione più pulita su basso e chitarra; <code>Demucs 6s</code> è più leggero e veloce.</li>
+              <li><strong>Split Stereo Chitarra:</strong> separa la chitarra stereo in due tracce (<code>Mid/Side</code> o <code>L/R</code>).</li>
+              <li><strong>BS-RoFormer FP32:</strong> usa precisione piena al posto di FP16; utile su schede GTX se noti cali di volume sullo stem del basso.</li>
+              <li><strong>Salva nuova versione:</strong> crea <code>v2, v3...</code> nello storico invece di sovrascrivere, per confrontare impostazioni diverse.</li>
+              <li><strong>✨ Modalità Ultra Studio:</strong> opzioni avanzate (lasciale spente per l'uso veloce quotidiano). <em>Overlap 4</em> rifinisce i tagli spettrali; <em>Raffina Basso</em> fonde BS-RoFormer + htdemucs_ft per eliminare i rientri della cassa. DeReverb e filtro armonico sono disponibili nel Passaggio 2, senza alterare gli stem del mixer.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="row" style="justify-content: space-between; margin-top: 6px;">
+          <div id="job-status" class="muted"></div>
+          <button id="cancel-analysis-btn" class="sm danger" style="display:none;">⏹ Ferma Analisi</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PASSAGGIO 2: LIBRERIA, MIXER & TRASCRIZIONE STRUMENTI                   -->
+  <!-- ======================================================================= -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-title">
+        <span class="step-num">2</span>
+        <span>Brano, Mixer &amp; Trascrizione Strumenti</span>
+      </div>
+      <span class="muted">Carica un brano e trascrivi gli strumenti che vuoi</span>
+    </div>
+
+    <div class="row">
+      <select id="song-select" style="flex: 1; min-width: 220px;"></select>
+      <button id="load-btn" class="primary">▶ Carica Brano</button>
+      <button id="del-btn" class="danger" title="Elimina brano">🗑</button>
+    </div>
+    <div id="status" class="muted" style="margin-top: 8px;">Seleziona un brano elaborato per ascoltare gli stem e avviare la trascrizione.</div>
+    <div id="engine-pills" class="engine-pills"></div>
+
+    <!-- TRASCRIZIONE ON-DEMAND (visibile quando un brano è caricato) -->
+    <div class="sub-panel" id="transcribe-panel" style="display:none; border-color: #1e3a8a;">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <div class="sub-title" style="color:#93c5fd; margin-bottom:0;">🎼 Trascrivi gli strumenti dagli stem già separati</div>
+        <div class="row" style="gap: 4px;">
+          <button type="button" class="sm" id="preset-tr-all">Tutti (5)</button>
+          <button type="button" class="sm" id="preset-tr-bass">Solo Basso</button>
+          <button type="button" class="sm" id="preset-tr-bg">Basso + Chitarra</button>
+        </div>
+      </div>
+      <div class="inst-chips" style="margin-bottom: 10px;">
+        <label class="inst-chip"><input type="checkbox" class="ondemand-inst-chk" value="bass" checked /> 🎸 Basso (Tab)</label>
+        <label class="inst-chip"><input type="checkbox" class="ondemand-inst-chk" value="guitar" /> 🎸 Chitarra (Tab)</label>
+        <label class="inst-chip"><input type="checkbox" class="ondemand-inst-chk" value="piano" /> 🎹 Piano (Pentagramma)</label>
+        <label class="inst-chip"><input type="checkbox" class="ondemand-inst-chk" value="trumpet" /> 🎺 Tromba (Pentagramma)</label>
+        <label class="inst-chip"><input type="checkbox" class="ondemand-inst-chk" value="sax" /> 🎷 Sax (Pentagramma)</label>
+      </div>
+      <div class="sub-panel manual-or-pro" id="guitar-ai-panel" style="margin-bottom:10px;">
+        <div class="sub-title">Separazione audio chitarra — RoFormer AI (sperimentale)</div>
+        <div class="row" style="flex-wrap:wrap;">
+          <button type="button" class="sm" id="guitar-ai-split-btn">Genera STEM Lead / Rhythm</button>
+          <select id="guitar-audio-select" aria-label="Sorgente chitarra per mixer e trascrizione">
+            <option value="standard">Standard / split stereo precedente</option>
+            <option value="ai" disabled>RoFormer AI — entrambe</option>
+            <option value="ai_lead" disabled>RoFormer AI — solo Lead da trascrivere</option>
+            <option value="ai_rhythm" disabled>RoFormer AI — solo Rhythm da trascrivere</option>
+          </select>
+        </div>
+        <div id="guitar-ai-status" class="muted" style="font-size:12px; margin-top:5px;">Prima separa, poi ascolta con Solo nel mixer. Lead/Rhythm non equivale a Pulita/Distorta.</div>
+      </div>
+      <div class="options-grid" style="margin-bottom: 10px;">
+        <div class="field manual-or-pro">
+          <label>Motore AI Trascrizione MIDI</label>
+          <select id="transcriber-select">
+            <option value="dettato">⚡ Dettato CUDA (Rapido)</option>
+            <option value="muscriptor_large">🏆 MuScriptor Large (Qualità, fallback Medium)</option>
+            <option value="muscriptor_medium">MuScriptor Medium (Scelta diretta)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="justify-content: space-between;">
+        <button id="ondemand-run-btn" class="primary">🚀 Trascrivi Ora</button>
+        <span id="mode-engine-info" class="muted"></span><span id="dettato-status" class="muted" role="status"></span>
+        <button id="open-benchmark" type="button" class="sm">🧪 Apri comparatore MIDI</button>
+        <label class="check-row manual-or-pro">
+          <input id="split-timbres-check" type="checkbox" checked />
+          <span>🎛 Separa timbri chitarra MuScriptor (Pulita / Distorta / Acustica)</span>
+        </label>
+      </div>
+      <div class="check-grid" style="margin-top: 8px;">
+        <label class="pro-only"><input id="dereverb-guitar-check" type="checkbox" /> <span>Asciuga Chitarra (solo pre-MIDI, FP32)</span></label>
+        <label class="pro-only"><input id="isolate-winds-check" type="checkbox" /> <span>Filtro armonico Fiati (solo pre-MIDI)</span></label>
+      </div>
+      <p class="muted pro-only" style="font-size:12px;">Opzionali: il mixer mantiene gli stem originali; se un trattamento fallisce si usa l'audio originale. Possono rallentare la trascrizione.</p>
+      <div id="ondemand-progress-wrap" class="progress-wrap">
+        <div id="ondemand-progress-bar" class="progress-bar"></div>
+      </div>
+      <div class="row" style="justify-content: space-between; margin-top: 5px;">
+        <div id="ondemand-status" class="muted"></div>
+        <button id="cancel-ondemand-btn" class="sm danger" style="display:none;">⏹ Ferma Trascrizione</button>
+      </div>
+
+      <details class="legend-box pro-only" id="benchmark-panel" open>
+        <summary>🧪 Comparatore trascrittori MIDI (Pro)</summary>
+        <p class="muted">Stesso STEM, prove separate. Il MIDI attivo non viene sostituito. Le metriche acustiche non sono una misura di accuratezza annotata.</p>
+        <div class="row" style="flex-wrap:wrap"><select id="bench-tab"></select><select id="bench-engine"><option value="dettato">Dettato CUDA</option><option value="muscriptor_large">MuScriptor Large</option><option value="muscriptor_medium">MuScriptor Medium</option><optgroup id="bench-legacy-engines" label="Motori legacy — test avanzati" hidden disabled><option value="fcpe_onset">FCPE + Onset (test)</option><option value="pyin_onset">pYIN + Onset (test)</option><option value="yourmt3">YourMT3+</option></optgroup></select><label class="check-row"><input type="checkbox" id="bench-show-legacy" /> Motori legacy</label><button id="bench-start">Avvia prova</button><button id="bench-cancel" disabled>Interrompi</button></div>
+        <div class="progress-track"><div id="bench-progress" style="height:4px;background:#60a5fa;width:0%"></div></div><div id="bench-status" class="muted" role="status"></div><div id="bench-results" style="overflow-x:auto"></div>
+      </details>
+      <details class="legend-box pro-only">
+        <summary>ℹ️ Legenda Passaggio 2 (Trascrizione)</summary>
+        <ul>
+          <li><strong>Ibrido Pro:</strong> FCPE per basso e fiati solisti, Dettato per chitarra/piano. Per fiati sovrapposti prova Dettato e verifica le tracce; FCPE non distingue più sorgenti contemporanee.</li>
+          <li><strong>Trascrivi Ora:</strong> genera MIDI, tablatura/spartito e MusicXML usando lo stem audio già salvato sul disco (non ripete la separazione BS-RoFormer né Beat This!).</li>
+          <li><strong>Tromba &amp; Sax:</strong> provengono dallo STEM Altro. FCPE segue una melodia sola; Dettato seleziona i programmi GM compatibili; MuScriptor usa i target timbrici. In uno stem misto la separazione fra fiati non è garantita.</li>
+          <li><strong>Separa timbri chitarra:</strong> se MuScriptor distingue chitarra pulita, distorta o acustica, crea tab e MIDI separati per ciascuna.</li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- MIXER STRUMENTI -->
+    <div class="sub-panel" id="mixer-card" style="display:none;">
+      <details id="mixer-details" open>
+        <summary>
+          🎛 Mixer &amp; Download Stem (MP3 / WAV / MIDI)
+          <button id="reset-mixer-btn" class="sm" style="float:right; margin-top:-4px;">Reset</button>
+        </summary>
+        <div class="bulk-dl-bar">
+          <div class="row" style="gap: 10px;">
+            <span class="muted" style="font-weight:600;">⬇ Scarica tutti gli stem:</span>
+            <label class="check-row"><input id="bulk-fmt-mp3" type="checkbox" checked /> <span>MP3</span></label>
+            <label class="check-row"><input id="bulk-fmt-wav" type="checkbox" /> <span>WAV</span></label>
+            <label class="check-row"><input id="bulk-fmt-mid" type="checkbox" /> <span>MIDI</span></label>
+          </div>
+          <div class="row">
+            <button type="button" id="bulk-dl-btn" class="primary sm">📦 Scarica Tutti (ZIP)</button>
+            <span id="bulk-dl-status" class="muted"></span>
+          </div>
+        </div>
+        <div id="stems-list" style="margin-top: 6px;"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PASSAGGIO 3: TABLATURA / SPARTITO & FILTRI ISTANTANEI                   -->
+  <!-- ======================================================================= -->
+  <div class="step-card" id="tab-card" style="display:none;">
+    <div class="step-header">
+      <div class="step-title">
+        <span class="step-num">3</span>
+        <span>Tablatura / Spartito &amp; Opzioni di Scrittura</span>
+      </div>
+      <div class="row">
+        <button id="autoscroll-btn" class="sm active">📜 Auto-Scroll: ON</button>
+        <button id="expand-tab-btn" class="sm">⤢ Espandi</button>
+        <button id="reload-tab-btn" class="sm" title="Ricarica la tablatura senza ripetere la trascrizione">↻ Ricarica TAB</button>
+        <button id="view-mode-btn" class="sm">Vista: Grafica</button>
+        <button id="export-pdf-btn" class="sm primary" title="Esporta o stampa la tablatura/spartito in PDF">📄 PDF</button>
+        <a id="dl-xml" class="dl-link highlight" download title="Apri in Guitar Pro 7/8, MuseScore 4 o TuxGuitar">MusicXML</a>
+        <a id="dl-mid" class="dl-link" download>MIDI</a>
+        <a id="dl-txt" class="dl-link" download>TXT</a>
+        <a id="dl-zip" class="dl-link" download>ZIP</a> <a id="dl-diagnostic" class="dl-link" download>ZIP diagnostico</a>
+      </div>
+    </div>
+
+    <!-- SELEZIONE TAB DISPONIBILI -->
+    <div class="row" id="tab-buttons" style="margin-bottom: 10px;"></div>
+    <div id="tab-load-status" class="muted" role="status" aria-live="polite"></div>
+    <div id="auto-midi-sync-status" class="muted" role="status" aria-live="polite" style="margin-bottom:6px;"></div>
+
+    <!-- NAVIGAZIONE RAPIDA SEZIONI (INTRO, STROFA, RITORNELLO...) -->
+    <div class="sections-bar" id="sections-bar"></div>
+    <div class="sections-editor" id="sections-editor">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <span style="font-size: 12.5px; font-weight: 700; color: #93c5fd;">✏️ Editor Sezioni (rinomina, sposta battuta o aggiungi marker sullo spartito)</span>
+        <button type="button" id="sec-edit-close" class="sm">✕ Chiudi</button>
+      </div>
+      <datalist id="sec-label-presets">
+        <option value="Intro"></option>
+        <option value="Strofa 1"></option>
+        <option value="Strofa 2"></option>
+        <option value="Strofa 3"></option>
+        <option value="Pre-Ritornello"></option>
+        <option value="Ritornello 1"></option>
+        <option value="Ritornello 2"></option>
+        <option value="Ritornello Finale"></option>
+        <option value="Bridge"></option>
+        <option value="Solo"></option>
+        <option value="Outro"></option>
+      </datalist>
+      <div id="sec-edit-rows"></div>
+      <div class="row" style="margin-top: 8px;">
+        <button type="button" id="sec-add-btn" class="sm">➕ Aggiungi Sezione</button>
+        <button type="button" id="sec-shift-back" class="sm" title="Sposta tutti i marker di una battuta indietro, tranne il marker iniziale alla battuta 1">−1 battuta</button>
+        <button type="button" id="sec-shift-forward" class="sm" title="Sposta tutti i marker di una battuta avanti, tranne il marker iniziale alla battuta 1">+1 battuta</button>
+        <button type="button" id="sec-save-btn" class="primary sm">💾 Salva e Aggiorna Spartito (&lt; 1 sec)</button>
+        <span id="sec-save-status" class="muted"></span>
+      </div>
+    </div>
+
+    <!-- OPZIONI TAB & SPARTITO (RIGENERAZIONE ISTANTANEA < 1 SEC) -->
+    <div class="sub-panel" style="margin-top:0;">
+      <details id="regen-panel">
+        <summary style="color:#93c5fd;">⚡ Accordatura e opzioni musicali</summary>
+        <p id="mode-tab-info" class="muted"></p>
+        <div id="trial-options-notice" class="row" style="display:none; flex-wrap:wrap; margin-top:8px;">
+          <span class="muted">Prova comparativa: le modifiche vengono salvate solo nella prova selezionata.</span>
+          <button type="button" class="sm" id="edit-active-tab">Modifica TAB attiva</button>
+        </div>
+        <fieldset id="active-musical-options" style="border:0; padding:0; margin:0; min-width:0;">
+        <div class="options-grid" style="margin-top: 10px;">
+          <div class="field">
+            <label>Accordatura Basso</label>
+            <select id="bass-tuning-select"></select>
+          </div>
+          <div class="field">
+            <label>Accordatura Chitarra</label>
+            <select id="guitar-tuning-select"></select>
+          </div>
+          <div class="field">
+            <label>Tonalità Tromba</label>
+            <select id="trumpet-key-select"></select>
+          </div>
+          <div class="field">
+            <label>Tonalità Sax</label>
+            <select id="sax-key-select"></select>
+          </div>
+        </div>
+        <div class="check-grid" style="margin-top: 10px;">
+          <label class="pro-only"><input id="smart-cleanup-check" type="checkbox" checked /> <span>Deduplicazione MIDI tra tracce</span></label>
+          <label class="pro-only"><input id="filter-ghost-check" type="checkbox" checked /> <span>🧹 Filtro note fantasma</span></label>
+          <label class="pro-only"><input id="suppress-octaves-check" type="checkbox" checked /> <span>🎵 Sopprimi ottave spurie (+12)</span></label>
+          <label class="pro-only"><input id="strum-grouping-check" type="checkbox" checked /> <span>🎸 Raggruppa pennate e durate accordi</span></label>
+          <label class="pro-only"><input id="merge-sustain-check" type="checkbox" /> <span>🔗 Unisci micro-stacchi sustain</span></label>
+          <input id="detect-art-check" type="checkbox" hidden disabled />
+          <label class="manual-or-pro"><input id="adaptive-quant-check" type="checkbox" checked /> <span>Quantizzazione adattiva (1/16 → 1/32)</span></label>
+        </div>
+        <div class="row manual-or-pro" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);">
+          <span class="muted" style="font-weight:600;">🥁 Correzione Battute:</span>
+          <label class="muted">Tempo (BPM):
+            <select id="bpm-mult-select" style="font-size:12px; padding:4px 8px;">
+              <option value="1">Normale (1×)</option>
+              <option value="0.5">Dimezza (÷2)</option>
+              <option value="2">Raddoppia (×2)</option>
+            </select>
+          </label>
+          <span class="muted">Sposta Downbeat:</span>
+          <button type="button" id="db-shift-m1" class="sm" style="padding: 3px 8px;">-1 beat</button>
+          <strong id="db-shift-val" style="font-size:12px; min-width:38px; text-align:center;">0</strong>
+          <button type="button" id="db-shift-p1" class="sm" style="padding: 3px 8px;">+1 beat</button>
+          <button type="button" id="db-shift-reset" class="sm" style="padding: 3px 7px;" title="Azzera spostamento">Reset</button>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <label class="muted manual-or-pro">Offset note MIDI (ms, selezione corrente):
+            <input id="midi-note-offset" type="number" min="-2000" max="2000" step="5" value="0" style="width:86px;" />
+          </label>
+          <span class="muted manual-or-pro">Negativo = anticipa le note prima della quantizzazione. Non altera il MIDI originale.</span>
+          <button type="button" class="sm manual-or-pro" id="auto-midi-sync-btn">🎯 Auto MIDI Sync</button>
+
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button id="regen-apply-btn" class="primary sm">⚡ Applica e Rigenera TAB</button>
+          <span id="regen-status" class="muted"></span>
+        </div>
+
+        </fieldset>
+        <details class="legend-box pro-only">
+          <summary>ℹ️ Legenda Passaggio 3 (Filtri Tab &amp; Spartito)</summary>
+          <ul>
+            <li><strong>Accordatura / Tonalità Fiati:</strong> ricalcola istantaneamente corde/tasti per Basso e Chitarra e trasposizione scritta (Do, Si♭, Mi♭) per Tromba e Sax dal MIDI salvato.</li>
+            <li><strong>🧹 Filtro note fantasma:</strong> elimina micro-artefatti e note debolissime. Con quantizzazione adattiva protegge le note brevi appartenenti a sequenze rapide.</li>
+            <li><strong>🎵 Sopprimi ottave spurie (+12):</strong> rimuove i falsi raddoppi d'ottava generati dagli armonici (disattivato automaticamente sul Piano).</li>
+            <li><strong>🎸 Raggruppa pennate accordi:</strong> allinea gli attacchi ravvicinati di un accordo (solo Chitarra e Piano), con finestra ridotta in modalità adattiva e senza raggruppare ribattute dello stesso pitch.</li>
+            <li><strong>🔗 Unisci micro-stacchi sustain:</strong> ricuce note lunghe spezzate (&lt;18 ms con forte calo di volume). <em>Tienilo OFF sul basso</em> per preservare tutti i colpi ripetuti sulla stessa nota.</li>
+            <li><strong>Quantizzazione adattiva:</strong> preferisce i sedicesimi e usa i trentaduesimi quando riducono significativamente l'errore. Disattivala per la griglia classica 1/16.</li>
+            <li><strong>Offset note MIDI:</strong> compensazione separata dal cursore audio; salvata per singola tablatura.</li>
+            <li><strong>🥁 Correzione Battute (BPM ÷2/×2 e Sposta Downbeat):</strong> se il tempo è stato letto a metà/doppio o le battute partono sul levare, correggi e rigenera in &lt; 1 secondo senza rianalizzare l'audio.</li>
+            <li><strong>🎶 Hammer-On, Pull-Off &amp; Slide:</strong> rileva legati con dinamica MIDI e, per il basso, possibili slide acustiche dopo Auto Sync (solo con evidenza sufficiente) e li esporta in grafico (<code>alphaTab</code>/PDF), <code>MusicXML</code> (Guitar Pro/MuseScore) e <code>TXT</code> (<code>5h7</code>, <code>7p5</code>, <code>5/9</code>).</li>
+          </ul>
+        </details>
+      </details>
+    </div>
+
+    <!-- BARRA SYNC OFFSET -->
+    <div class="tab-subbar">
+      <span class="muted">💡 <strong>Clicca una battuta</strong> sullo spartito per saltare a quel punto.</span>
+      <span class="muted" id="mode-cursor-info"></span>
+      <div class="row manual-or-pro" style="gap: 5px;">
+        <span class="muted" style="font-weight:600;">Offset cursore:</span>
+        <button id="sync-m100" class="sm" style="padding: 3px 6px;" title="-100 ms">-100</button>
+        <button id="sync-m25" class="sm" style="padding: 3px 6px;" title="-25 ms">-25</button>
+        <button id="sync-m5" class="sm" style="padding: 3px 6px;" title="-5 ms">-5</button>
+        <input id="sync-offset-slider" type="range" min="-2000" max="2000" step="10" value="0" style="width: 185px; vertical-align: middle;" />
+        <button id="sync-p5" class="sm" style="padding: 3px 6px;" title="+5 ms">+5</button>
+        <button id="sync-p25" class="sm" style="padding: 3px 6px;" title="+25 ms">+25</button>
+        <button id="sync-p100" class="sm" style="padding: 3px 6px;" title="+100 ms">+100</button>
+        <input id="sync-offset-num" type="number" min="-2000" max="2000" step="5" value="0" style="width: 72px; padding: 3px 6px; font-size: 12px; text-align: right;" />
+        <span class="muted">ms</span>
+        <button id="sync-reset-btn" class="sm" style="padding: 3px 7px;" title="Azzera offset">0</button>
+      </div>
+    </div>
+
+    <div id="tab-viewport">
+      <div id="tab-container"></div>
+    </div>
+    <pre id="ascii-container"></pre>
+  </div>
+
+  <!-- MODALE TOKEN HUGGING FACE -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin: 0 0 8px;">🔑 Configurazione MuScriptor (Token Hugging Face)</h3>
+      <p class="muted" style="line-height: 1.45; margin-top: 0;">
+        <strong>BS-RoFormer-SW</strong> e <strong>Beat This!</strong> funzionano subito senza account.
+        Per attivare <strong>MuScriptor Large / Medium</strong> (Basso/Chitarra Pro + Piano, Tromba e Sax):
+      </p>
+      <ol class="muted" style="padding-left: 18px; line-height: 1.6; text-align: left;">
+        <li>Accetta la licenza gratuita (CC BY-NC 4.0) su
+          <a href="https://huggingface.co/MuScriptor/muscriptor-large" target="_blank" style="color:#60a5fa;">MuScriptor Large</a> e
+          <a href="https://huggingface.co/MuScriptor/muscriptor-medium" target="_blank" style="color:#60a5fa;">Medium</a>.
+        </li>
+        <li>Crea un token gratuito di tipo <strong>Read</strong> su
+          <a href="https://huggingface.co/settings/tokens" target="_blank" style="color:#60a5fa;">huggingface.co/settings/tokens</a>.
+        </li>
+        <li>Incollalo qui sotto e salva (salvato in locale in <code>config.json</code>):</li>
+      </ol>
+      <div class="field" style="margin-top: 10px;">
+        <label>Hugging Face Token (inizia con hf_...)</label>
+        <input id="hf-token-input" type="password" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxxx" />
+      </div>
+      <div id="hf-token-status" class="muted" style="margin-top: 6px;"></div>
+      <div class="row" style="margin-top: 14px; justify-content: flex-end;">
+        <button id="settings-close-btn">Chiudi</button>
+        <button id="settings-save-btn" class="primary">Salva Configurazione</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE QR CODE ANDROID -->
+  <div id="qr-modal" class="modal-backdrop">
+    <div class="modal" style="text-align: center;">
+      <h3 style="margin: 0 0 6px;">📱 Apri il Player su Android</h3>
+      <div class="muted">Collega lo smartphone alla stessa Wi-Fi del PC e inquadra:</div>
+      <div class="qr-frame" id="qr-svg"></div>
+      <div id="lan-url" style="font-weight: 600; color: #93c5fd; margin-bottom: 8px;"></div>
+      <div class="muted">Da Chrome su Android: <strong>Menu → Aggiungi a schermata Home</strong>.</div>
+      <div class="muted" style="margin-top: 10px;">Se il telefono non raggiunge il PC, esegui in PowerShell (Amministratore):</div>
+      <code class="cmd" id="fw-cmd"></code>
+      <button id="qr-close-btn" class="primary" style="margin-top: 14px; width: 100%;">Chiudi</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+    const STEM_DISPLAY_NAMES = {
+      bass: "Basso",
+      guitar: "Chitarra",
+      guitar_ai_lead: "Chitarra Lead (RoFormer AI)",
+      guitar_ai_rhythm: "Chitarra Ritmica (RoFormer AI)",
+      guitar_lead: "Chitarra Lead (Mid)",
+      guitar_rhythm: "Chitarra Ritmica (Side)",
+      guitar_left: "Chitarra Sinistra (L)",
+      guitar_right: "Chitarra Destra (R)",
+      piano: "Piano / Tastiere",
+      drums: "Batteria",
+      vocals: "Voce",
+      other: "Altro (Fiati / Synth)",
+      backing: "Base (Altri strumenti)",
+    };
+
+    const TAB_ICONS = { piano: "🎹", trumpet: "🎺", sax: "🎷" };
+
+    let audioCtx = null;
+    let outputLimiter = null;
+    let currentSong = null;
+    let buffers = {};
+    let gains = {};
+    let sources = {};
+    let state = { muted: {}, solo: {}, vol: {} };
+    let masterVolume = 1.0;
+    let isPlaying = false;
+    let startTime = 0;
+    let offset = 0;
+    let duration = 0;
+    let playbackRate = 1.0;
+    let loopA = null;
+    let loopB = null;
+    let loopEnabled = false;
+    let rafId = null;
+    let scrubbing = false;
+    let scrubWasPlaying = false;
+    let playbackRequest = 0;
+    let pushingAlphaPosition = false;
+    let previewBuffer=null, clickBuffer=null, previewGain=null, clickGain=null, previewToken=0, benchmarkRuns=[], benchmarkJob=null;
+
+
+    let alphaApi = null;
+    let baseSyncPoints = [];
+    let displayedScoreKey = "", scoreLoadToken=0;
+    let syncOffsetMs = 0;
+    let autoScrollEnabled = true;
+    let isInitializingScore = false;
+    let syncGuardFromAlphaTab = false;
+    let lastAlphaPushTs = 0;
+    let offsetDebounceTimer = null;
+    let activeAnalysisJobId = null;
+    let activeOnDemandJobId = null;
+    let currentDownbeatShift = 0;
+
+    let asciiMode = false;
+    let activeTabKey = null;
+    let selectedUploadFile = null;
+    let wakeLock = null;
+    let isLocalPc = false;
+
+    if (window.innerWidth < 700) $("studio-panel").open = false;
+
+    const AUTO_CLEANUP = {"filter-ghost-check":true,"suppress-octaves-check":true,"strum-grouping-check":true,"merge-sustain-check":false,"detect-art-check":false,"adaptive-quant-check":true};
+    const modeDescriptions = {auto:"Motori configurati · filtri automatici · Auto Sync dopo la trascrizione",manual:"Scelte musicali, tempo e offset MIDI · pulizia automatica",pro:"Tutti i parametri tecnici e diagnostica"};
+    let uiMode = "auto";
+    $("bench-show-legacy").addEventListener("change", () => {
+      const show = $("bench-show-legacy").checked;
+      const group = $("bench-legacy-engines");
+      if (!show && ["fcpe_onset","pyin_onset","yourmt3"].includes($("bench-engine").value)) $("bench-engine").value = "dettato";
+      group.hidden = !show;
+      group.disabled = !show;
+      filterBenchmarkEngines();
+    });
+    function filterBenchmarkEngines(){
+      const tab=$("bench-tab").value, base=tab.startsWith("guitar")?"guitar":tab;
+      for(const opt of $("bench-engine").options){
+        const blocked=(opt.value==="yourmt3" && !["bass","guitar","piano"].includes(base)) || (["fcpe_onset","pyin_onset"].includes(opt.value)&&["guitar","piano"].includes(base));
+        opt.disabled=blocked;opt.hidden=blocked;
+      }
+      if($("bench-engine").selectedOptions[0]?.disabled)$("bench-engine").value="dettato";
+    }
+    $("bench-tab").onchange=filterBenchmarkEngines;
+    function updateModeSummary() {
+      $("mode-engine-info").textContent = uiMode === "auto" ? "Motore: " + ($("transcriber-select").selectedOptions[0]?.textContent || "configurato") : "";
+      $("mode-tab-info").textContent = uiMode === "auto" ? "Pulizia e quantizzazione automatiche. Puoi cambiare accordatura; usa Manuale per correggere tempo e offset." : uiMode === "manual" ? "Filtri di pulizia automatici; controlli musicali modificabili." : "Controllo completo. Le modifiche si applicano premendo Applica.";
+    }
+    function setUiMode(mode, save=true) {
+      uiMode = ["auto","manual","pro"].includes(mode) ? mode : "auto";
+      document.body.dataset.uiMode = uiMode;
+      for (const key of ["auto","manual","pro"]) $("ui-mode-"+key).setAttribute("aria-pressed", String(key===uiMode));
+      $("ui-mode-description").textContent = modeDescriptions[uiMode];
+      if(save) { try { localStorage.setItem("stemtab-ui-mode",uiMode); } catch {} }
+      updateModeSummary();
+      updateCursorSummary();
+      if(uiMode==="pro" && currentSong) refreshBenchmarks();
+      if(uiMode!=="pro") { $("listen-variant").value="score"; $("listen-run").value=""; }
+      if(audioCtx && currentSong) refreshPreview();
+    }
+    function updateCursorSummary() {
+      $("mode-cursor-info").textContent=uiMode==="auto" && syncOffsetMs!==0 ? `Offset cursore attivo: ${syncOffsetMs} ms (modifica in Manuale/Pro)` : "";
+    }
+    for (const key of ["auto","manual","pro"]) $("ui-mode-"+key).onclick=async()=>{
+      setUiMode(key);
+      if(!currentSong || !Array.isArray(currentSong.stems) || !audioCtx) return;
+      if(key==="auto" && songNeedsPreparation(currentSong) && !activeAnalysisJobId && !activeOnDemandJobId) {
+        const slug=currentSong.slug; const target=activeTabKey;
+        $("regen-status").textContent="Preparazione automatica...";
+        try {
+          const updated=await prepareSong(currentSong);
+          if(currentSong?.slug!==slug)return;
+          currentSong=updated;
+          renderEnginePills(currentSong);renderSectionsBar(currentSong);
+          if(target)await loadTab(target);
+          $("regen-status").textContent="";
+        } catch(e) { $("regen-status").textContent=e.message; }
+      } else renderSectionsBar(currentSong);
+    };
+    try { setUiMode(localStorage.getItem("stemtab-ui-mode") || "auto",false); } catch { setUiMode("auto",false); }
+    function effectiveCheck(id) {
+      if (id === "detect-art-check") return false;
+      if (uiMode !== "pro" && ["dereverb-guitar-check","isolate-winds-check"].includes(id)) return false;
+      if (id in AUTO_CLEANUP && (uiMode === "auto" || (uiMode === "manual" && !["detect-art-check","adaptive-quant-check"].includes(id)))) return AUTO_CLEANUP[id];
+      return $(id).checked;
+    }
+    function showSyncDiagnosis(inst) {
+      const d=(currentSong?.auto_sync_results || {})[inst];
+      const saved=(currentSong?.midi_offsets_ms||{})[inst] || 0;
+      const ai=["guitar_ai_lead","guitar_ai_rhythm"].includes(inst);
+      const tags=currentSong?.transcription_preprocessing||{};
+      const tag=tags[inst]??(["guitar_clean","guitar_distorted","guitar_acoustic"].includes(inst)?tags.guitar:null);
+      const scope=(ai?" · La TAB principale verifica il primo attacco; conferma manuale Smart Guitar solo nella singola prova del Comparatore.":"")+(String(inst||"").startsWith("guitar")&&tag&&tag!=="Originale"?" · MIDI da audio trattato: controlli acustici sospesi.":"");
+      if(!d) { $("auto-midi-sync-status").textContent= (saved ? `Offset MIDI salvato: ${saved} ms` : "")+scope; return; }
+      const applied=d.auto_safe && saved===d.offset_ms;
+      $("auto-midi-sync-status").textContent = (d.error ? "Auto Sync non applicato: "+d.error : `Auto Sync: ${d.offset_ms} ms · ${applied ? "applicato" : "proposta, da verificare in Manuale/Pro"} · ${d.confidence || ""} · duplicati ${d.duplicate_notes || 0}${(d.sustain_diagnostics||[]).some(x=>x.tail_without_pitch_support_sec>=.5)?" · sustain da verificare":""}`)+scope;
+    }
+
+    function getSelectedStems() {
+      const checked = Array.from(document.querySelectorAll(".stem-chk:checked")).map(el => el.value);
+      return checked.length ? checked : ["bass"];
+    }
+
+    function setSelectedStems(list) {
+      const def = ["bass", "guitar", "piano", "drums", "vocals", "other"];
+      const set = new Set(Array.isArray(list) && list.length ? list : def);
+      document.querySelectorAll(".stem-chk").forEach(el => { el.checked = set.has(el.value); });
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => { wakeLock = null; });
+        }
+      } catch {}
+    }
+
+    function updateHfBadge(hasToken) {
+      const b = $("hf-badge");
+      if (!isLocalPc) { b.style.display = "none"; return; }
+      b.style.display = "inline-block";
+      b.className = "badge " + (hasToken ? "ok" : "warn");
+      b.textContent = hasToken ? "MuScriptor: Token HF OK" : "MuScriptor: Inserisci Token HF";
+    }
+
+    function getCurrentBarNumber1Based() {
+      const posMs = Math.max(0, Math.round(getCurrentPos() * 1000)) - syncOffsetMs;
+      if (baseSyncPoints && baseSyncPoints.length) {
+        let bestBar = 0;
+        for (const pt of baseSyncPoints) {
+          if ((pt.barPosition ?? 0) === 0 && pt.millisecondOffset <= posMs + 80) {
+            bestBar = pt.barIndex;
+          }
+        }
+        return bestBar + 1;
+      }
+      const bpm = (currentSong && currentSong.bpm) ? currentSong.bpm : 120;
+      const mult = (currentSong && currentSong.bpm_multiplier) ? currentSong.bpm_multiplier : 1.0;
+      const barSec = (60.0 / (bpm * mult)) * 4.0;
+      return Math.max(1, Math.floor(getCurrentPos() / barSec) + 1);
+    }
+
+    function addSectionEditRow(label = "", bar1Based = 1) {
+      const container = $("sec-edit-rows");
+      const row = document.createElement("div");
+      row.className = "sec-edit-row";
+      row.innerHTML = `
+        <input type="text" class="sec-lbl-in" list="sec-label-presets" placeholder="es. Ritornello 1" value="${String(label).replace(/"/g, "&quot;")}" />
+        <label class="muted">Battuta: <input type="number" class="sec-bar-in" min="1" max="999" value="${Math.max(1, parseInt(bar1Based, 10) || 1)}" /></label>
+        <button type="button" class="sm sec-here-btn" title="Imposta alla battuta corrente del player">⏱ Qui</button>
+        <button type="button" class="sm danger sec-del-btn" title="Elimina sezione">🗑</button>
+      `;
+      row.querySelector(".sec-here-btn").onclick = () => {
+        row.querySelector(".sec-bar-in").value = getCurrentBarNumber1Based();
+      };
+      row.querySelector(".sec-del-btn").onclick = () => row.remove();
+      container.appendChild(row);
+    }
+
+    function openSectionsEditor() {
+      if (!currentSong) return;
+      const container = $("sec-edit-rows");
+      container.innerHTML = "";
+      const secs = Array.isArray(currentSong.sections) ? currentSong.sections : [];
+      if (secs.length) {
+        secs.forEach(s => addSectionEditRow(s.label, (s.bar || 0) + 1));
+      } else {
+        addSectionEditRow("Intro", 1);
+      }
+      $("sec-save-status").textContent = "";
+      $("sections-editor").style.display = "block";
+    }
+
+    function renderSectionsBar(song) {
+      const bar = $("sections-bar");
+      $("sections-editor").style.display = "none";
+      if (!song) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      const secs = Array.isArray(song.sections) ? song.sections : [];
+      bar.style.display = "flex";
+      bar.innerHTML = `<span class="muted" style="font-weight:600; margin-right:4px;">🔖 Sezioni${song.sections_source==="auto"?" (stima automatica)":""}:</span>`;
+      if (!secs.length) {
+        const emptyMsg = document.createElement("span");
+        emptyMsg.className = "muted";
+        emptyMsg.textContent = "Nessuna sezione salvata.";
+        bar.appendChild(emptyMsg);
+      }
+      secs.forEach((sec) => {
+        const chip = document.createElement("span");
+        chip.className = "sec-chip";
+
+        const jumpBtn = document.createElement("button");
+        jumpBtn.textContent = `${sec.label} (b.${sec.bar + 1} • ${fmt(sec.start_sec)})`;
+        jumpBtn.title = `Salta a ${sec.label} (battuta ${sec.bar + 1})`;
+        jumpBtn.onclick = () => {
+          if (isPlaying) {
+            playFrom(sec.start_sec, false);
+            pushTimeToAlphaTab(sec.start_sec, true);
+          } else {
+            offset = sec.start_sec;
+            $("seek-bar").value = sec.start_sec;
+            $("time-cur").textContent = fmt(sec.start_sec);
+            pushTimeToAlphaTab(sec.start_sec, true);
+          }
+        };
+
+        const loopBtn = document.createElement("button");
+        loopBtn.textContent = "🔁";
+        loopBtn.title = `Imposta Loop A-B su ${sec.label}`;
+        loopBtn.onclick = () => {
+          loopA = sec.start_sec;
+          loopB = sec.end_sec;
+          loopEnabled = true;
+          $("loop-a-btn").textContent = `A: ${fmt(loopA)}`;
+          $("loop-b-btn").textContent = `B: ${fmt(loopB)}`;
+          $("loop-toggle-btn").classList.add("active");
+          playFrom(loopA, true);
+        };
+
+        chip.appendChild(jumpBtn);
+        chip.appendChild(loopBtn);
+        bar.appendChild(chip);
+      });
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "sm";
+      editBtn.style.marginLeft = "auto";
+      editBtn.textContent = secs.length ? "✏️ Modifica Sezioni" : "➕ Aggiungi Sezioni";
+      editBtn.onclick = openSectionsEditor;
+      bar.appendChild(editBtn);
+      {
+        const autoBtn=document.createElement("button"); autoBtn.type="button"; autoBtn.className=secs.length?"sm manual-or-pro":"sm";
+        autoBtn.textContent="Rileva sezioni";
+        autoBtn.onclick=async()=>{
+          if(secs.length && !confirm("Sostituire le sezioni attuali con una nuova stima?")) return;
+          const slug=song.slug; autoBtn.disabled=true;
+          try {
+            const r=await fetch(`/api/songs/${slug}/regenerate`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({auto_sections:true})});
+            if(!r.ok) throw new Error(await r.text());
+            const updated=await r.json(); if(currentSong?.slug!==slug)return;
+            currentSong=updated; renderSectionsBar(updated); if(activeTabKey) await loadTab(activeTabKey);
+            if(updated.sections_last_attempt==="no_result") $("regen-status").textContent="Nessuna nuova sezione rilevata; sezioni precedenti conservate.";
+          } catch(e) { $("regen-status").textContent=e.message; } finally {autoBtn.disabled=false;}
+        }; bar.appendChild(autoBtn);
+      }
+    }
+
+    function renderEnginePills(song) {
+      const pills = $("engine-pills");
+      pills.innerHTML = "";
+      if (!song || !song.engines) return;
+      const items = [
+        `Stems: ${song.engines.separator}`,
+        `Note: ${song.engines.transcriber}`,
+        `Ritmo: ${song.engines.beat_tracker}`,
+      ];
+      if(song.transcriber_by_tab) for(const [tab,engine] of Object.entries(song.transcriber_by_tab)) items.push(`Note ${tab}: ${engine}`);
+      if (song.cleanup_options) {
+        const c = song.cleanup_options;
+        items.push(`Filtri: Ghost ${c.filter_ghost_notes ? "✓" : "✗"} | Ottave ${c.suppress_octaves ? "✓" : "✗"} | Sustain ${c.merge_sustain ? "✓" : "✗"} | Strum ${c.strum_grouping ? "✓" : "✗"} | Quant. ${c.adaptive_quantization !== false ? "Auto" : "1/16"}`);
+      }
+      for (const t of items) {
+        const pill=document.createElement("span"); pill.className=t.startsWith("Filtri:") ? "pill pro-only" : "pill"; pill.textContent=t; pills.appendChild(pill);
+      }
+      const rhythm=song.rhythm_diagnostics;
+      if (rhythm) {
+        const summary=document.createElement("span"); summary.className="pill";
+        summary.textContent=rhythm.beats ? `Griglia: ${rhythm.beats} beat${rhythm.downbeats_verified ? " · downbeat rilevati" : rhythm.downbeats_estimated ? " · battere stimato (da verificare)" : " · battere da verificare"}` : "⚠ Griglia costante: ritmo da verificare";
+        pills.appendChild(summary);
+        if (rhythm.first_bar_review) {
+          const detail=document.createElement("span"); detail.className="pill pro-only";
+          detail.textContent=`Prima battuta: ${rhythm.first_bar_sec}s (nominale ${rhythm.nominal_bar_sec}s) · verifica battere`;
+          pills.appendChild(detail);
+        }
+        if (rhythm.error) {const detail=document.createElement("span");detail.className="pill pro-only";detail.textContent=rhythm.error;pills.appendChild(detail);}
+        for (const [tab,entry] of Object.entries(rhythm.midi_comparison||{})) {
+          if (entry.audio_grid_median_ms==null) continue;
+          const detail=document.createElement("span");detail.className="pill pro-only";
+          detail.textContent=`${tab}: errore mediano attacchi/griglia audio ${entry.audio_grid_median_ms} ms · griglia MIDI ${entry.midi_grid_median_ms??"n.d."} ms${entry.midi_tempo_warning?" · mappa MIDI da verificare":""}`;
+          pills.appendChild(detail);
+        }
+      }
+      for (const message of (song.audio_warnings || [])) {
+        const pill=document.createElement("span"); pill.className="pill"; pill.textContent="⚠ " + message; pills.appendChild(pill);
+      }
+    }
+
+    async function initSystem() {
+      try {
+        const info = await (await fetch("/api/system")).json();
+        isLocalPc = Boolean(info.is_local);
+
+        const badge = $("hw-badge");
+        badge.textContent = info.cuda
+          ? `${info.gpu} (${info.vram_gb} GB) • CUDA OK`
+          : `${info.gpu} • ${info.cpu_threads} thread`;
+        if (info.cuda) badge.classList.add("ok");
+
+        $("qr-svg").innerHTML = info.qr_svg;
+        $("lan-url").textContent = info.lan_url;
+        $("fw-cmd").textContent = `New-NetFirewallRule -DisplayName "StemTabStudio ${info.port}" -Direction Inbound -Protocol TCP -LocalPort ${info.port} -Action Allow -Profile Any`;
+
+        if (info.tunings) {
+          $("bass-tuning-select").innerHTML = Object.entries(info.tunings.bass)
+            .map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+          $("guitar-tuning-select").innerHTML = Object.entries(info.tunings.guitar)
+            .map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+        }
+        if (info.wind_keys) {
+          $("trumpet-key-select").innerHTML = Object.entries(info.wind_keys.trumpet)
+            .map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+          $("sax-key-select").innerHTML = Object.entries(info.wind_keys.sax)
+            .map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+        }
+
+        $("separator-select").value = info.separator_engine || "bs_roformer";
+        const trVal = ["dettato","muscriptor_large","muscriptor_medium"].includes(info.transcriber_engine) ? info.transcriber_engine : "dettato";
+        $("transcriber-select").value = trVal;
+        $("dettato-status").textContent=info.has_dettato ? "Dettato: installato (CUDA da verificare)" : "Dettato: esegui INSTALLA_DETTATO.bat per attivarlo.";
+        setSelectedStems(info.selected_stems);
+        $("create-backing-check").checked = info.create_backing_track !== false;
+        $("guitar-split-select").value = info.guitar_split_mode || "none";
+        $("split-timbres-check").checked = info.split_guitar_timbres !== false;
+        $("keep-versions-check").checked = info.keep_versions !== false;
+        $("filter-ghost-check").checked = info.filter_ghost_notes !== false;
+        $("suppress-octaves-check").checked = info.suppress_octaves !== false;
+        $("strum-grouping-check").checked = info.strum_grouping !== false;
+        $("merge-sustain-check").checked = Boolean(info.merge_sustain);
+        $("detect-art-check").checked = false;
+        $("adaptive-quant-check").checked = info.adaptive_quantization !== false;
+        $("roformer-fp32-check").checked = Boolean(info.roformer_fp32);
+        $("roformer-ov4-check").checked = Boolean(info.roformer_overlap_4);
+        $("refine-bass-check").checked = Boolean(info.refine_bass_ensemble);
+        $("dereverb-guitar-check").checked = Boolean(info.dereverb_guitar);
+        $("isolate-winds-check").checked = Boolean(info.isolate_winds);
+        $("bass-tuning-select").value = info.bass_tuning || "standard_4";
+        $("guitar-tuning-select").value = info.guitar_tuning || "standard_6";
+        $("trumpet-key-select").value = info.trumpet_key || "bb";
+        $("sax-key-select").value = info.sax_key || "alto_eb";
+
+        updateModeSummary();
+        if (isLocalPc) {
+          $("pc-controls").style.display = "flex";
+          updateHfBadge(info.has_hf_token);
+        }
+      } catch {}
+    }
+
+    async function persistQuickPrefs() {
+      if (!isLocalPc) return;
+      try {
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            separator_engine: $("separator-select").value,
+            transcriber_engine: $("transcriber-select").value,
+            selected_instruments: [],
+            selected_stems: getSelectedStems(),
+            create_backing_track: $("create-backing-check").checked,
+            guitar_split_mode: $("guitar-split-select").value,
+            split_guitar_timbres: $("split-timbres-check").checked,
+            filter_ghost_notes: $("filter-ghost-check").checked,
+            suppress_octaves: $("suppress-octaves-check").checked,
+            merge_sustain: $("merge-sustain-check").checked,
+            strum_grouping: $("strum-grouping-check").checked,
+            detect_articulations: $("detect-art-check").checked,
+            adaptive_quantization: $("adaptive-quant-check").checked,
+            roformer_fp32: $("roformer-fp32-check").checked,
+            roformer_overlap_4: $("roformer-ov4-check").checked,
+            refine_bass_ensemble: $("refine-bass-check").checked,
+            dereverb_guitar: $("dereverb-guitar-check").checked,
+            isolate_winds: $("isolate-winds-check").checked,
+            keep_versions: $("keep-versions-check").checked,
+            bass_tuning: $("bass-tuning-select").value,
+            guitar_tuning: $("guitar-tuning-select").value,
+            trumpet_key: $("trumpet-key-select").value,
+            sax_key: $("sax-key-select").value,
+          }),
+        });
+      } catch {}
+    }
+
+    [
+      "separator-select", "transcriber-select", "guitar-split-select", "split-timbres-check",
+      "keep-versions-check", "filter-ghost-check", "suppress-octaves-check",
+      "strum-grouping-check", "merge-sustain-check", "detect-art-check", "adaptive-quant-check", "roformer-fp32-check",
+      "roformer-ov4-check", "refine-bass-check", "dereverb-guitar-check", "isolate-winds-check",
+      "create-backing-check", "bass-tuning-select", "guitar-tuning-select",
+      "trumpet-key-select", "sax-key-select"
+    ].forEach(id => { $(id).onchange = () => { updateModeSummary(); persistQuickPrefs(); }; });
+
+    document.querySelectorAll(".stem-chk").forEach(el => {
+      el.onchange = () => {
+        if (document.querySelectorAll(".stem-chk:checked").length === 0) el.checked = true;
+        persistQuickPrefs();
+      };
+    });
+    $("preset-stems-all").onclick = () => { setSelectedStems(["bass", "guitar", "piano", "drums", "vocals", "other"]); persistQuickPrefs(); };
+    $("preset-stems-bass").onclick = () => { setSelectedStems(["bass"]); persistQuickPrefs(); };
+    $("preset-stems-guitar").onclick = () => { setSelectedStems(["guitar"]); persistQuickPrefs(); };
+    $("preset-stems-rhythm").onclick = () => { setSelectedStems(["bass", "drums"]); persistQuickPrefs(); };
+
+    async function initLibrary(selectSlug = null) {
+      const songs = await (await fetch("/api/songs")).json();
+      const sel = $("song-select");
+      sel.innerHTML = songs.length
+        ? songs.map(s => {
+            const ver = s.version ? `v${s.version}` : "v1";
+            const dt = s.created_at ? ` • ${s.created_at}` : "";
+            const fp = s.roformer_fp32 ? " • FP32" : "";
+            const eng = (s.engines && s.engines.transcriber) ? ` • ${s.engines.transcriber}` : "";
+            return `<option value="${s.slug}">${s.title} [${ver}${eng}${fp}${dt}] (${s.bpm} BPM)</option>`;
+          }).join("")
+        : `<option value="">Nessun brano in libreria — avvia il Passaggio 1 qui sopra</option>`;
+      if (selectSlug) sel.value = selectSlug;
+    }
+
+    $("mode-url-btn").onclick = () => {
+      $("mode-url-btn").classList.add("active");
+      $("mode-file-btn").classList.remove("active");
+      $("pane-url").style.display = "block";
+      $("pane-file").style.display = "none";
+    };
+    $("mode-file-btn").onclick = () => {
+      $("mode-file-btn").classList.add("active");
+      $("mode-url-btn").classList.remove("active");
+      $("pane-file").style.display = "block";
+      $("pane-url").style.display = "none";
+    };
+
+    // Modali
+    async function openSettingsModal() {
+      try {
+        const s = await (await fetch("/api/settings")).json();
+        $("hf-token-status").textContent = s.has_hf_token
+          ? `Token attuale salvato: ${s.hf_token_masked} (lascia vuoto per mantenerlo, o incollane uno nuovo).`
+          : "Nessun token salvato. Dettato e FCPE non richiedono il token; MuScriptor sì.";
+        $("hf-token-input").value = "";
+      } catch {}
+      $("settings-modal").classList.add("open");
+    }
+    $("settings-open-btn").onclick = openSettingsModal;
+    $("hf-badge").onclick = openSettingsModal;
+    $("settings-close-btn").onclick = () => $("settings-modal").classList.remove("open");
+    $("settings-modal").onclick = (e) => { if (e.target === $("settings-modal")) $("settings-modal").classList.remove("open"); };
+
+    $("settings-save-btn").onclick = async () => {
+      const tok = $("hf-token-input").value.trim();
+      const body = { separator_engine: $("separator-select").value, transcriber_engine: $("transcriber-select").value };
+      if (tok) body.hf_token = tok;
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        updateHfBadge(data.has_hf_token);
+        $("settings-modal").classList.remove("open");
+      }
+    };
+
+    $("qr-open-btn").onclick = () => $("qr-modal").classList.add("open");
+    $("qr-close-btn").onclick = () => $("qr-modal").classList.remove("open");
+    $("qr-modal").onclick = (e) => { if (e.target === $("qr-modal")) $("qr-modal").classList.remove("open"); };
+
+    $("update-yt-btn").onclick = async () => {
+      const btn = $("update-yt-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Aggiornamento...";
+      try {
+        const res = await fetch("/api/update-ytdlp", { method: "POST" });
+        if (!res.ok) throw new Error(await res.text());
+        btn.textContent = "✅ Aggiornato";
+        setTimeout(() => { btn.textContent = "🔄 YouTube"; btn.disabled = false; }, 2500);
+      } catch (err) {
+        alert("Errore aggiornamento yt-dlp: " + err.message);
+        btn.textContent = "🔄 YouTube";
+        btn.disabled = false;
+      }
+    };
+
+    $("shutdown-btn").onclick = async () => {
+      if (!confirm("Chiudere Stem & Tab Studio e spegnere il server locale?")) return;
+      try { await fetch("/api/shutdown", { method: "POST" }); } catch {}
+      window.close();
+      document.body.innerHTML = "<div style='padding:40px;text-align:center;'><h2>Server chiuso. Puoi chiudere questa finestra.</h2></div>";
+    };
+
+    // =========================================================================
+    // PASSAGGIO 1: ANALISI URL & FILE
+    // =========================================================================
+    $("cancel-analysis-btn").onclick = async () => {
+      if (!activeAnalysisJobId) return;
+      $("cancel-analysis-btn").disabled = true;
+      $("job-status").textContent = "⏹ Interruzione analisi e liberazione GPU...";
+      try { await fetch(`/api/jobs/${activeAnalysisJobId}/cancel`, { method: "POST" }); } catch {}
+    };
+
+    function pollJob(jobId, { barId, statusId, onDone, onFinish }) {
+      let failCount = 0, busy = false;
+      const poll = setInterval(async () => {
+        if(busy)return; busy=true;
+        try {
+          const res = await fetch(`/api/jobs/${jobId}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const job = await res.json();
+          failCount = 0;
+          $(barId).style.width = `${job.progress}%`;
+          $(statusId).textContent = `[${job.progress}%] ${job.message}`;
+
+          if (job.status === "done") {
+            clearInterval(poll);
+            onFinish();
+            try { await onDone(job.result); } catch(e) { $(statusId).textContent = "Operazione completata; aggiornamento interfaccia non riuscito: " + e.message; }
+          } else if (job.status === "cancelled") {
+            clearInterval(poll);
+            onFinish();
+            $(barId).style.width = "0%";
+            $(statusId).textContent = `⏹ ${job.message}`;
+          } else if (job.status === "error") {
+            clearInterval(poll);
+            onFinish();
+            $(statusId).textContent = `❌ Errore: ${job.message}`;
+          }
+        } catch (err) {
+          failCount += 1;
+          if (failCount < 15) {
+            $(statusId).textContent = `⏳ Riconnessione al server locale (${failCount}/15)...`;
+            return;
+          }
+          clearInterval(poll);
+          onFinish();
+          $(statusId).textContent = `❌ Connessione persa: ${err.message}. Riavvia l'app dall'icona Desktop.`;
+        } finally { busy=false; }
+      }, 1000);
+    }
+
+    function trackJob(jobId) {
+      activeAnalysisJobId = jobId;
+      $("analyze-url-btn").disabled = true;
+      $("analyze-file-btn").disabled = true;
+      $("progress-wrap").style.display = "block";
+      $("cancel-analysis-btn").style.display = "inline-block";
+      $("cancel-analysis-btn").disabled = false;
+
+      pollJob(jobId, {
+        barId: "progress-bar",
+        statusId: "job-status",
+        onFinish: () => {
+          activeAnalysisJobId = null;
+          $("analyze-url-btn").disabled = false;
+          $("analyze-file-btn").disabled = !selectedUploadFile;
+          $("cancel-analysis-btn").style.display = "none";
+        },
+        onDone: async (result) => {
+          $("url-input").value = "";
+          await initLibrary(result.slug);
+          await loadSong();
+        },
+      });
+    }
+
+    async function startUrlAnalysis() {
+      const url = $("url-input").value.trim();
+      if (!url) return;
+      const bpmVal = uiMode === "auto" ? "" : $("bpm-url-input").value.trim();
+      $("progress-wrap").style.display = "block";
+      $("progress-bar").style.width = "3%";
+      $("job-status").textContent = "Invio richiesta di download...";
+
+      try {
+        const res = await fetch("/api/analyze-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            bpm: bpmVal ? parseInt(bpmVal, 10) : null,
+            separator_engine: $("separator-select").value,
+            transcriber_engine: $("transcriber-select").value,
+            selected_instruments: [],
+            selected_stems: getSelectedStems(),
+            create_backing_track: $("create-backing-check").checked,
+            guitar_split_mode: $("guitar-split-select").value,
+            split_guitar_timbres: $("split-timbres-check").checked,
+            filter_ghost_notes: effectiveCheck("filter-ghost-check"),
+            suppress_octaves: effectiveCheck("suppress-octaves-check"),
+            merge_sustain: effectiveCheck("merge-sustain-check"),
+            strum_grouping: effectiveCheck("strum-grouping-check"),
+            detect_articulations: effectiveCheck("detect-art-check"),
+            adaptive_quantization: effectiveCheck("adaptive-quant-check"),
+            roformer_fp32: $("roformer-fp32-check").checked,
+            roformer_overlap_4: $("roformer-ov4-check").checked,
+            refine_bass_ensemble: $("refine-bass-check").checked,
+            dereverb_guitar: effectiveCheck("dereverb-guitar-check"),
+            isolate_winds: effectiveCheck("isolate-winds-check"),
+            keep_versions: $("keep-versions-check").checked,
+            bass_tuning: $("bass-tuning-select").value,
+            guitar_tuning: $("guitar-tuning-select").value,
+            trumpet_key: $("trumpet-key-select").value,
+            sax_key: $("sax-key-select").value,
+          }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const { job_id } = await res.json();
+        trackJob(job_id);
+      } catch (err) {
+        $("job-status").textContent = `❌ Errore: ${err.message}`;
+      }
+    }
+
+    $("analyze-url-btn").onclick = startUrlAnalysis;
+    $("url-input").addEventListener("keydown", (e) => { if (e.key === "Enter") startUrlAnalysis(); });
+
+    const dz = $("dropzone");
+    const fi = $("file-input");
+    dz.onclick = () => fi.click();
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+    dz.ondragleave = () => dz.classList.remove("drag");
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.classList.remove("drag");
+      if (e.dataTransfer.files.length) pickFile(e.dataTransfer.files[0]);
+    };
+    fi.onchange = () => { if (fi.files.length) pickFile(fi.files[0]); };
+
+    function pickFile(file) {
+      selectedUploadFile = file;
+      $("drop-label").innerHTML = `Selezionato: <strong>${file.name}</strong> (${(file.size / 1048576).toFixed(1)} MB)`;
+      $("analyze-file-btn").disabled = false;
+    }
+
+    $("analyze-file-btn").onclick = async () => {
+      if (!selectedUploadFile) return;
+      $("progress-wrap").style.display = "block";
+      $("progress-bar").style.width = "3%";
+      $("job-status").textContent = "Caricamento file audio...";
+
+      const fd = new FormData();
+      fd.append("file", selectedUploadFile);
+      if (uiMode !== "auto" && $("bpm-file-input").value.trim()) fd.append("bpm", $("bpm-file-input").value.trim());
+      fd.append("separator_engine", $("separator-select").value);
+      fd.append("transcriber_engine", $("transcriber-select").value);
+      fd.append("selected_instruments", "[]");
+      fd.append("selected_stems", JSON.stringify(getSelectedStems()));
+      fd.append("create_backing_track", $("create-backing-check").checked ? "true" : "false");
+      fd.append("guitar_split_mode", $("guitar-split-select").value);
+      fd.append("split_guitar_timbres", $("split-timbres-check").checked ? "true" : "false");
+      fd.append("filter_ghost_notes", effectiveCheck("filter-ghost-check") ? "true" : "false");
+      fd.append("adaptive_quantization", effectiveCheck("adaptive-quant-check") ? "true" : "false");
+      fd.append("suppress_octaves", effectiveCheck("suppress-octaves-check") ? "true" : "false");
+      fd.append("merge_sustain", effectiveCheck("merge-sustain-check") ? "true" : "false");
+      fd.append("strum_grouping", effectiveCheck("strum-grouping-check") ? "true" : "false");
+      fd.append("roformer_fp32", $("roformer-fp32-check").checked ? "true" : "false");
+      fd.append("roformer_overlap_4", $("roformer-ov4-check").checked ? "true" : "false");
+      fd.append("refine_bass_ensemble", $("refine-bass-check").checked ? "true" : "false");
+      fd.append("dereverb_guitar", effectiveCheck("dereverb-guitar-check") ? "true" : "false");
+      fd.append("isolate_winds", effectiveCheck("isolate-winds-check") ? "true" : "false");
+      fd.append("keep_versions", $("keep-versions-check").checked ? "true" : "false");
+      fd.append("bass_tuning", $("bass-tuning-select").value);
+      fd.append("guitar_tuning", $("guitar-tuning-select").value);
+      fd.append("trumpet_key", $("trumpet-key-select").value);
+      fd.append("sax_key", $("sax-key-select").value);
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        if (!res.ok) throw new Error(await res.text());
+        const { job_id } = await res.json();
+        trackJob(job_id);
+      } catch (err) {
+        $("job-status").textContent = `❌ Errore: ${err.message}`;
+      }
+    };
+
+    // =========================================================================
+    // SINCRONIZZAZIONE BIDIREZIONALE ALPHATAB <-> WEB AUDIO API STEMS
+    // =========================================================================
+    function buildFallbackLinearSyncPoints(score) {
+      const bpm = (currentSong && currentSong.bpm) ? currentSong.bpm : 120;
+      const numBars = (score && score.masterBars) ? score.masterBars.length : 1;
+      const points = [];
+      let curMs = 0;
+      for (let i = 0; i < numBars; i++) {
+        const mb = score.masterBars[i];
+        const beatsNum = (mb && mb.timeSignatureNumerator) ? mb.timeSignatureNumerator : 4;
+        const barMs = (60000 / bpm) * beatsNum;
+        points.push({ barIndex: i, barPosition: 0, barOccurence: 0, millisecondOffset: Math.round(curMs) });
+        curMs += barMs;
+      }
+      if (numBars > 0) {
+        points.push({ barIndex: numBars - 1, barPosition: 1, barOccurence: 0, millisecondOffset: Math.round(curMs) });
+      }
+      return points;
+    }
+
+    function applySyncPointsToScore(score) {
+      if (!score || !alphaApi) return;
+      const rawPoints = (baseSyncPoints && baseSyncPoints.length)
+        ? baseSyncPoints
+        : buildFallbackLinearSyncPoints(score);
+
+      const maxBar = (score.masterBars ? score.masterBars.length : 1) - 1;
+      const shifted = [];
+      let prevMs = -1;
+
+      for (const pt of rawPoints) {
+        if (pt.barIndex > maxBar) continue;
+        let ms = Math.max(0, Math.round(pt.millisecondOffset + syncOffsetMs));
+        if (ms <= prevMs) ms = prevMs + 5;
+        prevMs = ms;
+        shifted.push({
+          barIndex: pt.barIndex,
+          barPosition: pt.barPosition ?? 0,
+          barOccurence: pt.barOccurence ?? 0,
+          millisecondOffset: ms,
+        });
+      }
+
+      if (typeof score.applyFlatSyncPoints === "function" && shifted.length > 0) {
+        score.applyFlatSyncPoints(shifted);
+        if (typeof alphaApi.updateSyncPoints === "function") alphaApi.updateSyncPoints();
+      }
+    }
+
+    function pushTimeToAlphaTab(posSec, force = false) {
+      if (!alphaApi || !alphaApi.player || !alphaApi.player.output) return;
+      if (typeof alphaApi.player.output.updatePosition !== "function") return;
+      const now = performance.now();
+      if (!force && (now - lastAlphaPushTs) < 28) return;
+      lastAlphaPushTs = now;
+      pushingAlphaPosition = true;
+      try { alphaApi.player.output.updatePosition(Math.max(0, Math.round(posSec * 1000))); }
+      finally { pushingAlphaPosition = false; }
+    }
+
+    const externalMediaHandler = {
+      get backingTrackDuration() { return Math.max(1000, Math.round((duration || 0) * 1000)); },
+      get playbackRate() { return playbackRate; },
+      set playbackRate(val) {
+        if (!val || Math.abs(val - playbackRate) < 0.005) return;
+        const pos = getCurrentPos();
+        playbackRate = val;
+        $("speed-slider").value = val;
+        $("speed-val").textContent = `${val.toFixed(2)}x`;
+        if (isPlaying) playFrom(pos, false);
+      },
+      get masterVolume() { return masterVolume; },
+      set masterVolume(val) {
+        masterVolume = Math.max(0, Math.min(1.5, val));
+        updateGains();
+      },
+      seekTo(timeMs) {
+        if (isInitializingScore || syncGuardFromAlphaTab || pushingAlphaPosition || scrubbing) return;
+        const targetSec = Math.max(0, Math.min(duration || 0, timeMs / 1000));
+        if (isPlaying) {
+          syncGuardFromAlphaTab = true;
+          playFrom(targetSec, false).finally(() => { syncGuardFromAlphaTab = false; });
+        } else {
+          offset = targetSec;
+          $("seek-bar").value = targetSec;
+          $("time-cur").textContent = fmt(targetSec);
+          pushTimeToAlphaTab(targetSec, true);
+        }
+      },
+      play() {
+        if (syncGuardFromAlphaTab || scrubbing || isPlaying || !currentSong) return;
+        syncGuardFromAlphaTab = true;
+        playFrom(offset, false).finally(() => { syncGuardFromAlphaTab = false; });
+      },
+      pause() {
+        if (syncGuardFromAlphaTab || !isPlaying) return;
+        syncGuardFromAlphaTab = true;
+        pausePlayback(false);
+        syncGuardFromAlphaTab = false;
+      },
+    };
+
+    function attachExternalHandler() {
+      if (alphaApi && alphaApi.player && alphaApi.player.output) {
+        alphaApi.player.output.handler = externalMediaHandler;
+      }
+    }
+
+    function ensureAlphaTabInstance() {
+      if (alphaApi || typeof alphaTab === "undefined") return;
+
+      const playerModeExt = (alphaTab.PlayerMode && alphaTab.PlayerMode.EnabledExternalMedia !== undefined)
+        ? alphaTab.PlayerMode.EnabledExternalMedia
+        : "EnabledExternalMedia";
+      const scrollModeVal = autoScrollEnabled
+        ? ((alphaTab.ScrollMode && alphaTab.ScrollMode.Continuous !== undefined) ? alphaTab.ScrollMode.Continuous : "Continuous")
+        : ((alphaTab.ScrollMode && alphaTab.ScrollMode.Off !== undefined) ? alphaTab.ScrollMode.Off : "Off");
+
+      alphaApi = new alphaTab.AlphaTabApi($("tab-container"), {
+        display: { layoutMode: alphaTab.LayoutMode.Page, scale: 0.9 },
+        player: {
+          playerMode: playerModeExt,
+          enableCursor: true,
+          enableAnimatedBeatCursor: !String(benchmarkRuns.find(r=>r.id===$("listen-run").value)?.tab||activeTabKey||"").startsWith("guitar"),
+          enableElementHighlighting: true,
+          enableUserInteraction: true,
+          scrollElement: $("tab-viewport"),
+          scrollMode: scrollModeVal,
+          scrollOffsetY: -65,
+          scrollSpeed: 300,
+        },
+      });
+
+      const instance=alphaApi;
+      let syncReadyApplied=false;
+      attachExternalHandler();
+      alphaApi.playerReady.on(() => {
+        if(alphaApi!==instance)return;
+        attachExternalHandler();
+        if(instance.score && !syncReadyApplied) { syncReadyApplied=true; applySyncPointsToScore(instance.score); }
+        pushTimeToAlphaTab(getCurrentPos(), true);
+      });
+
+      alphaApi.scoreLoaded.on((score) => {
+        if(alphaApi!==instance)return;
+        isInitializingScore = true;
+        applySyncPointsToScore(score);
+        setTimeout(() => {
+          if(alphaApi!==instance)return;
+          isInitializingScore = false;
+          pushTimeToAlphaTab(getCurrentPos(), true);
+          if (isPlaying && alphaApi) {
+            try { alphaApi.play(); } catch {}
+          }
+        }, 120);
+      });
+    }
+
+    // =========================================================================
+    // MOTORE AUDIO MULTITRACCIA (Web Audio API)
+    // =========================================================================
+    function updateGains() {
+      if (!audioCtx) return;
+      const anySolo = Object.values(state.solo).some(Boolean);
+      for (const stem of Object.keys(gains)) {
+        const muted = state.muted[stem] || (anySolo && !state.solo[stem]);
+        const target = muted || ($("listen-source").value==="midi") ? 0 : (state.vol[stem] ?? 1) * masterVolume * Number($("listen-audio").value);
+        gains[stem].gain.setTargetAtTime(target, audioCtx.currentTime, 0.015);
+      }
+      if(previewGain) previewGain.gain.setTargetAtTime($("listen-source").value==="audio"?0:Number($("listen-midi").value)*masterVolume,audioCtx.currentTime,.015);
+      if(clickGain) clickGain.gain.setTargetAtTime($("listen-click").checked ? .22*masterVolume : 0,audioCtx.currentTime,.015);
+    }
+
+    function stopSources() {
+      for (const src of Object.values(sources)) {
+        try { src.stop(); } catch {}
+      }
+      sources = {};
+      if (rafId) cancelAnimationFrame(rafId);
+    }
+
+    async function playFrom(pos, notifyAlpha = true) {
+      if (!audioCtx) return;
+      const request = ++playbackRequest;
+      const ctx = audioCtx;
+      if (ctx.state === "suspended") await ctx.resume();
+      if (request !== playbackRequest || ctx !== audioCtx) return;
+      if (pos >= duration) { pausePlayback(notifyAlpha); setPosition(duration); return; }
+      requestWakeLock();
+      stopSources();
+
+      offset = Math.max(0, Math.min(pos, duration));
+      const syncStart = audioCtx.currentTime + 0.04;
+      startTime = syncStart;
+
+      for (const [stem, buf] of Object.entries(buffers)) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = playbackRate;
+        src.connect(gains[stem]);
+        if (offset >= buf.duration) { src.disconnect(); continue; }
+        src.start(syncStart, offset);
+        sources[stem] = src;
+      }
+
+      for(const [key,buf,gain] of [["__midi",previewBuffer,previewGain],["__metro",clickBuffer,clickGain]]) {
+        if(!buf || !gain || offset>=buf.duration) continue;
+        const src=audioCtx.createBufferSource(); src.buffer=buf; src.playbackRate.value=playbackRate; src.connect(gain); src.start(syncStart,offset); sources[key]=src;
+      }
+      updateGains();
+      isPlaying = true;
+      $("play-btn").textContent = "⏸ Pausa";
+
+      if (notifyAlpha && alphaApi && !syncGuardFromAlphaTab) {
+        syncGuardFromAlphaTab = true;
+        try {
+          attachExternalHandler();
+          alphaApi.playbackSpeed = playbackRate;
+          alphaApi.play();
+        } catch {}
+        syncGuardFromAlphaTab = false;
+      }
+      pushTimeToAlphaTab(offset, true);
+      tick();
+    }
+
+    function pausePlayback(notifyAlpha = true) {
+      ++playbackRequest;
+      if (!isPlaying) return;
+      offset = getCurrentPos();
+      stopSources();
+      isPlaying = false;
+      $("play-btn").textContent = "▶ Play";
+
+      if (notifyAlpha && alphaApi && !syncGuardFromAlphaTab) {
+        syncGuardFromAlphaTab = true;
+        try { alphaApi.pause(); } catch {}
+        syncGuardFromAlphaTab = false;
+      }
+      setPosition(offset);
+    }
+
+    function getCurrentPos() {
+      if (!isPlaying || !audioCtx) return offset;
+      return Math.min(duration, offset + Math.max(0, audioCtx.currentTime - startTime) * playbackRate);
+    }
+
+    function tick() {
+      const pos = getCurrentPos();
+      if (loopEnabled && loopA !== null && loopB !== null && loopB > loopA && pos >= loopB) {
+        playFrom(loopA, false);
+        pushTimeToAlphaTab(loopA, true);
+        return;
+      }
+      if (!scrubbing) {
+        $("seek-bar").value = pos;
+        $("time-cur").textContent = fmt(pos);
+      }
+      pushTimeToAlphaTab(pos, false);
+
+      if (pos >= duration) {
+        pausePlayback(true);
+        setPosition(duration);
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function restartListening() { if(isPlaying) playFrom(getCurrentPos(),false); else updateGains(); }
+    async function refreshPreview() {
+      const token=++previewToken, ctx=audioCtx, song=currentSong;
+      const run=benchmarkRuns.find(r=>r.id===$("listen-run").value);
+      const tab=run?.tab || activeTabKey;
+      previewBuffer=null; restartListening();
+      try { if(song && tab) await displayScore(tab,run); } catch(e) { if(token===previewToken) $("listen-status").textContent="TAB: "+e.message; return; }
+      if(token!==previewToken)return;
+      if($("listen-source").value==="audio") { $("listen-status").textContent=""; return; }
+      if(!ctx || !song || !tab) { $("listen-source").value="audio"; $("listen-status").textContent="Trascrivi prima uno strumento."; updateGains(); return; }
+      $("listen-status").textContent="Preparazione MIDI...";
+      try {
+        const url=`/api/songs/${encodeURIComponent(song.slug)}/midi-preview/${encodeURIComponent(tab)}/${$("listen-variant").value}`+(run?`?run=${run.id}`:"");
+        const res=await fetch(url); if(!res.ok) throw new Error((await res.json()).detail||"Preview non disponibile");
+        const renderer=res.headers.get("X-MIDI-Renderer")||"Renderer non indicato";
+        const buf=await ctx.decodeAudioData(await res.arrayBuffer());
+        if(token!==previewToken || ctx!==audioCtx || song!==currentSong) return;
+        previewBuffer=buf; $("listen-status").textContent=`MIDI: ${tab}${run?" · "+run.actual_engine:""} · ${renderer}`; restartListening();
+      } catch(e) { if(token===previewToken) { $("listen-status").textContent="MIDI: "+e.message; restartListening(); } }
+    }
+    function refreshClick() {
+      clickBuffer=null;
+      if(!audioCtx || !$("listen-click").checked || !baseSyncPoints.length || !duration || duration>1800) return;
+      const sr=22050; clickBuffer=audioCtx.createBuffer(1,Math.ceil(duration*sr),sr); const data=clickBuffer.getChannelData(0);
+      for(const p of baseSyncPoints) { if(p.barPosition>=1) continue; const start=Math.round(p.millisecondOffset/1000*sr), f=p.barPosition===0?1500:950; for(let i=0;i<sr*.035 && start+i<data.length;i++) if(start+i>=0) data[start+i]+=.55*Math.sin(2*Math.PI*f*i/sr)*Math.exp(-i/(sr*.009)); }
+    }
+    $("listen-source").onchange=refreshPreview;
+    $("listen-variant").onchange=refreshPreview;
+    $("listen-run").onchange=()=>{ $("listen-variant").value="original"; refreshPreview(); };
+    $("listen-audio").oninput=updateGains; $("listen-midi").oninput=updateGains;
+    $("listen-click").onchange=()=>{refreshClick();restartListening();};
+    $("open-benchmark").onclick=()=>{
+      setUiMode("pro"); $("benchmark-panel").open=true;
+      $("benchmark-panel").scrollIntoView({block:"center",behavior:"smooth"});
+    };
+    function validDeBleedOffset(value) { return Number.isInteger(value) && Math.abs(value)<=2000; }
+    function validGuardCutoff(value) { return Number.isFinite(value); }
+    async function refreshBenchmarks(selectId=null) {
+      const song=currentSong; if(!song)return;
+      try {
+        const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks`); if(!res.ok)throw new Error(`HTTP ${res.status}`);
+        const data=await res.json(); if(song!==currentSong)return;
+        benchmarkRuns=data.runs||[];
+        $("bench-status").textContent=(data.available||[]).length ? "Seleziona uno STEM e un motore per avviare il confronto." : "Nessuno STEM disponibile per il confronto.";
+        const selected=$("bench-tab").value, old=$("listen-run").value;
+        $("bench-tab").replaceChildren(...(data.available||[]).map(t=>new Option(t,t))); if((data.available||[]).includes(selected))$("bench-tab").value=selected;filterBenchmarkEngines();
+        $("listen-run").replaceChildren(new Option("Tab attiva"+((song.transcriber_by_tab||{})[activeTabKey]?" · "+song.transcriber_by_tab[activeTabKey]:""),""),...benchmarkRuns.map(r=>new Option(`${r.kind==="first"?"Prima disponibile · ":r.kind==="history"?"Storico · ":""}${r.tab} · ${r.actual_engine}${r.inference_sec==null?"":" · "+r.inference_sec+"s"}`,r.id))); if(benchmarkRuns.some(r=>r.id===(selectId||old)))$("listen-run").value=selectId||old;
+        const root=$("bench-results");root.replaceChildren();
+        for(const r of benchmarkRuns) {
+          const row=document.createElement("div");row.className="row";row.style.cssText="flex-wrap:wrap;margin:8px 0";
+          const text=document.createElement("span"); text.textContent=r.kind==="history"?`Copia trascrizione · ${r.tab} · ${r.actual_engine}`:r.kind==="first"?`Prima trascrizione disponibile · ${r.tab} · ${r.actual_engine} (copia conservata, tempo storico n/d)`:`${r.tab} · ${r.actual_engine} (richiesto: ${r.requested_engine}) | ${r.inference_sec}s inferenza / ${r.total_sec}s totali | VRAM ${r.peak_vram_mb==null?"n/d":r.peak_vram_mb+" MB"} | note ${r.raw_notes} → ${r.score_attacks} | duplicati ${r.duplicates} | offset ${r.applied_offset_ms} ms | STEM ${(r.stem_sha256||"n/d").slice(0,12)} / profilo ${(r.profile_sha256||"n/d").slice(0,8)} | pitch ${r.pitch_score==null?"n/d":Number(r.pitch_score).toFixed(3)}`;
+          const buttons=[ ["Originale","original"],["Corretto","corrected"],["Tablatura","score"] ].filter(([label,v])=>v!=="score"||r.has_score!==false).map(([label,v])=>{const btn=document.createElement("button");btn.textContent="Ascolta "+label;btn.onclick=()=>{$("listen-run").value=r.id;$("listen-variant").value=v;$("listen-source").value="midi";refreshPreview();};return btn;});
+          const dl=document.createElement("a");dl.textContent="MIDI";dl.href=`/library/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/tabs/${r.tab}.mid`;dl.download="";
+          row.append(text,...buttons,dl);
+          if(r.has_raw || (!r.kind && (r.actual_engine||"").startsWith("Dettato"))) {const raw=document.createElement("a");raw.textContent="MIDI grezzo Dettato";raw.href=`/library/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/tabs/dettato_raw/${r.tab}.mid`;raw.download="";row.append(raw);}
+          if(r.has_yourmt3_raw){const raw=document.createElement("a");raw.textContent="MIDI grezzo YourMT3+";raw.href=`/library/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/tabs/yourmt3_raw/${r.tab}.mid`;raw.download="";row.append(raw);}if(r.has_muscriptor_raw) {const raw=document.createElement("a");raw.textContent="MIDI grezzo MuScriptor";raw.href=`/library/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/tabs/muscriptor_raw/${r.tab}.mid`;raw.download="";row.append(raw);}
+          if(/^(bass|guitar)/.test(r.tab)) {const regen=document.createElement("button");regen.textContent="Rigenera TAB";regen.onclick=async()=>{regen.disabled=true;try{const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/regenerate`,{method:"POST"});const data=await res.json();if(!res.ok)throw new Error(data.detail);optionsContext="";displayedScoreKey="";await refreshBenchmarks(r.id);$("listen-variant").value="score";await refreshPreview();}catch(e){$("bench-status").textContent=e.message;}finally{regen.disabled=false;}};row.append(regen);if(r.tab==="bass" && (r.actual_engine||"").startsWith("Dettato")){const undo=document.createElement("button");undo.textContent="Rigenera senza rifinitura";undo.onclick=async()=>{undo.disabled=true;try{const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/regenerate?refine=false`,{method:"POST"});const data=await res.json();if(!res.ok)throw new Error(data.detail);optionsContext="";displayedScoreKey="";await refreshBenchmarks(r.id);$("listen-variant").value="score";await refreshPreview();}catch(e){$("bench-status").textContent=e.message;}finally{undo.disabled=false;}};row.append(undo);}}
+          if(r.dettato_bass_refinement){const tag=document.createElement("span");tag.textContent="Rifinitura durate Dettato attiva";row.append(tag);}if(r.tab_fidelity){const f=document.createElement("span");f.textContent=`Fedeltà TAB: ${r.tab_fidelity.retention_pct}% · mancanti ${r.tab_fidelity.unmatched_corrected}`;row.append(f);}
+          if(r.guitar_silence_guard?.status==='confirmed' && r.guitar_silence_guard.enabled && validGuardCutoff(r.guitar_silence_guard.cutoff_sec)){const g=r.guitar_silence_guard;const f=document.createElement("span");f.textContent=`Silence Guard: ${g.removed_attacks} attacchi MIDI di partenza esclusi nel silenzio finale · limite ${g.cutoff_sec.toFixed(2)} s`;row.append(f);}
+          if(r.guitar_silence_guard?.status==="treated_audio" && !["guitar_ai_lead","guitar_ai_rhythm"].includes(r.tab)){const f=document.createElement("span");f.textContent="Controlli acustici sospesi: MIDI da audio trattato (DeReverb)";row.append(f);}
+          if(r.tab==="guitar_ai_lead"||r.tab==="guitar_ai_rhythm"){
+            const db=r.guitar_silence_guard?.debleed;
+            if(db){
+              const f=document.createElement("span");
+              f.textContent=db.status==="checked"?`Smart Guitar${db.revision===2?" 2.0":""}: ${db.rejected.length} attacchi sospetti esclusi${db.trimmed?.length?` · ${db.trimmed.length} durate corrette`:""}${db.modulation_groups?.length?` · ${db.modulation_groups.length} gruppi di modulazione riuniti`:""}`:db.status==="sync_review"?"Smart Guitar in attesa di verifica: usa Auto MIDI Sync, Applica e ascolta in più punti":db.status==="treated_audio"?"Smart Guitar sospeso: MIDI da audio trattato (DeReverb)":db.status==="disabled"?"Smart De-Bleed disattivato":"Smart De-Bleed: evidenza insufficiente o STEM non disponibile";
+              row.append(f);
+              if(db.status==="checked" && (db.phrase_rejected>0||db.short_releases>0||r.guitar_silence_guard.silent_intro_ms>0)){const detail=document.createElement("span");detail.textContent=[db.phrase_rejected>0?`Frasi: ${db.phrase_rejected} note sospette escluse`:"",db.short_releases>0?`Silenzi brevi: ${db.short_releases} durate corrette`:"",r.guitar_silence_guard.silent_intro_ms>0?`Intro: pre-roll silenzioso ${r.guitar_silence_guard.silent_intro_ms} ms`:""].filter(Boolean).join(" · ");row.append(detail);}
+              if(db.status==="checked" && db.phrase_review?.length){const f=document.createElement("span");f.textContent="Frasi con residui da ascoltare: "+db.phrase_review.filter(x=>Number.isFinite(x.start_sec)&&Number.isFinite(x.end_sec)).map(x=>`${x.start_sec.toFixed(2)}–${x.end_sec.toFixed(2)} s`).join(", ");row.append(f);}
+              if(r.notation_revision!==3117){const hint=document.createElement("span");hint.textContent="Prova precedente: Rigenera TAB per verificare la sincronia con la 3.11.7.";row.append(hint);}
+              if([3116,3117].includes(r.notation_revision) && db.status==="checked" && r.guitar_debleed_sync?.confirmed && r.guitar_debleed_sync.offset_ms===r.applied_offset_ms){const sync=document.createElement("span");const method=r.guitar_debleed_sync.method;sync.textContent=`${method==="user_confirmed"?"Sync confermato dall'utente":method==="auto_safe"?"Auto Sync verificato":"Primo attacco compatibile"}: offset ${r.applied_offset_ms} ms`;row.append(sync);}
+              if([3116,3117].includes(r.notation_revision) && db.status==="sync_review" && validDeBleedOffset(r.applied_offset_ms)){
+                const btn=document.createElement("button");btn.textContent="Conferma sync Smart Guitar";
+                btn.onclick=async()=>{if(!confirm(`Hai verificato in più punti l'allineamento audio/MIDI con l'offset ${r.applied_offset_ms} ms? Conferma solo se corretto.`))return;btn.disabled=true;try{
+                  const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/regenerate?confirm_debleed_offset_ms=${r.applied_offset_ms}`,{method:"POST"});
+                  const d=await res.json();if(!res.ok)throw new Error(d.detail);optionsContext="";displayedScoreKey="";await refreshBenchmarks(r.id);$("listen-variant").value="score";await refreshPreview();
+                }catch(e){$("bench-status").textContent=e.message;}finally{btn.disabled=false;}};row.append(btn);
+              }
+              if(db.status==="sync_review" && !validDeBleedOffset(r.applied_offset_ms)){const hint=document.createElement("span");hint.textContent="Offset mancante/non valido: rigenera la prova prima di confermare.";row.append(hint);}
+              if(db.status==="checked"||r.guitar_debleed_enabled===false){
+                const toggle=document.createElement("button"), off=r.guitar_debleed_enabled===false;
+                toggle.textContent=off?"Rigenera con Smart Guitar":"Rigenera senza Smart Guitar";
+                toggle.onclick=async()=>{toggle.disabled=true;try{
+                  const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks/${r.id}/regenerate?debleed=${off}`,{method:"POST"});
+                  const d=await res.json();if(!res.ok)throw new Error(d.detail);
+                  optionsContext="";displayedScoreKey="";await refreshBenchmarks(r.id);$("listen-variant").value="score";await refreshPreview();
+                }catch(e){$("bench-status").textContent=e.message;}finally{toggle.disabled=false;}};
+                row.append(toggle);
+              }
+            }
+          }
+          const av=r.guitar_silence_guard?.acoustic_validation;if(av?.status==='excluded'){const f=document.createElement("span");f.textContent=`Acoustic Note Validation: ${av.rejected.length} attacchi finali sospetti esclusi`;row.append(f);}
+          const islands=r.guitar_silence_guard?.timbre_review||[];if(islands.length){const f=document.createElement("span");f.textContent=`Controllo timbro (solo segnalazione): ${islands.length} frammenti isolati · ${islands.map(x=>x.start_sec.toFixed(2)+'–'+x.end_sec.toFixed(2)+' s').join(', ')}`;row.append(f);}
+          const overlap=r.guitar_silence_guard?.timbre_overlap;if(overlap?.duplicate_attacks){const f=document.createElement("span");f.textContent=`Timbri sovrapposti (non corretti): ${overlap.duplicate_attacks} coincidenze · ${overlap.zones.map(x=>x.start_sec.toFixed(2)+'–'+x.end_sec.toFixed(2)+' s').join(', ')}`;row.append(f);}
+          root.append(row);
+        }
+        if(selectId && benchmarkRuns.some(r=>r.id===selectId)) { $("listen-variant").value="original"; $("listen-source").value="midi"; $("bench-status").textContent="Prova completata e selezionata: "+benchmarkRuns.find(r=>r.id===selectId).actual_engine; await refreshPreview(); }
+      } catch(e) { $("bench-status").textContent="Comparatore: "+e.message; }
+    }
+    $("bench-start").onclick=async()=>{
+      if(!currentSong || benchmarkJob || !$("bench-tab").value)return;
+      const song=currentSong; $("bench-start").disabled=true;
+      try {
+        const res=await fetch(`/api/songs/${encodeURIComponent(song.slug)}/benchmarks`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tab:$("bench-tab").value,engine:$("bench-engine").value})});const data=await res.json();if(!res.ok)throw new Error(data.detail||"Errore benchmark");
+        benchmarkJob=data.job_id;$("bench-cancel").disabled=false;
+        pollJob(benchmarkJob,{barId:"bench-progress",statusId:"bench-status",onFinish:()=>{benchmarkJob=null;$("bench-start").disabled=false;$("bench-cancel").disabled=true;},onDone:async(result)=>{if(song===currentSong)await refreshBenchmarks(result?.id);}});
+      } catch(e) {$("bench-status").textContent=e.message;$("bench-start").disabled=false;}
+    };
+    $("bench-cancel").onclick=()=>{if(benchmarkJob)fetch(`/api/jobs/${benchmarkJob}/cancel`,{method:"POST"});};
+
+    function renderTabButtons(song, selectedKey) {
+      const tabBtns = $("tab-buttons");
+      tabBtns.innerHTML = "";
+      const labelsMap = song.tab_labels || {};
+      song.tabs.forEach((inst) => {
+        const b = document.createElement("button");
+        b.className = "sm";
+        const lbl = labelsMap[inst] || (inst === "bass" ? "Tab Basso" : (inst === "guitar" ? "Tab Chitarra" : inst));
+        const icon = TAB_ICONS[inst] || "🎸";
+        b.textContent = `${icon} ${lbl}`;
+        if (inst === selectedKey) b.classList.add("active");
+        b.onclick = () => {
+          tabBtns.querySelectorAll("button").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          loadTab(inst);
+        };
+        tabBtns.appendChild(b);
+      });
+    }
+
+    async function loadTab(inst) {
+      $("midi-note-offset").value = (currentSong?.midi_offsets_ms || {})[inst] || 0;
+      $("auto-midi-sync-status").textContent = "";
+      activeTabKey = inst;
+      showSyncDiagnosis(inst);
+      $("listen-run").value="";
+      await displayScore(inst,null,true);
+      if($("listen-source").value!=="audio") refreshPreview();
+    }
+
+    let optionsContext="";
+    function updateMusicalOptions(run) {
+      $("regen-panel").style.display="";
+      const key=`${currentSong?.slug}:${run?.id||"active"}:${run?.tab||activeTabKey}`;
+      $("active-musical-options").disabled=Boolean(run && !/^(bass|guitar)/.test(run.tab));
+      if(key!==optionsContext){
+        optionsContext=key;
+        const m=run?.settings||currentSong||{}, c=m.cleanup_options||{}, t=m.tunings||{};
+        for(const [id,k] of [["smart-cleanup-check","smart_cleanup"],["filter-ghost-check","filter_ghost_notes"],["suppress-octaves-check","suppress_octaves"],["strum-grouping-check","strum_grouping"],["merge-sustain-check","merge_sustain"],["adaptive-quant-check","adaptive_quantization"]]) $(id).checked=k==="merge_sustain"?Boolean(c[k]):c[k]!==false;
+        for(const [id,k] of [["bass-tuning-select","bass"],["guitar-tuning-select","guitar"],["trumpet-key-select","trumpet"],["sax-key-select","sax"]]) if(t[k]) $(id).value=t[k];
+        $("bpm-mult-select").value=String(m.bpm_multiplier||1);updateDbShiftUI(Number(m.downbeat_shift||0));
+        $("midi-note-offset").value=(m.midi_offsets_ms||{})[run?.tab||activeTabKey]||0;
+        $("auto-midi-sync-status").textContent="";
+      }
+      $("trial-options-notice").style.display=run?"flex":"none";
+    }
+    $("edit-active-tab").onclick=async()=>{
+      $("listen-run").value="";
+      await refreshPreview();
+      $("regen-panel").open=true;
+    };
+    function resetScoreRenderer() {
+      const old=alphaApi; alphaApi=null; isInitializingScore=false;
+      try { old?.destroy?.(); } catch(e) { console.warn(e); }
+      $("tab-container").replaceChildren();
+    }
+    function renderTexChecked(tex, token) {
+      return new Promise((resolve,reject)=>{
+        let timer, settled=false;
+        const finish=(err)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve();};
+        try {
+          resetScoreRenderer(); ensureAlphaTabInstance();
+          const api=alphaApi;
+          if(!api)throw new Error("alphaTab non disponibile");
+          if(!api.renderFinished?.on)throw new Error("Evento rendering non disponibile");
+          api.renderFinished.on(()=>{if(api===alphaApi && token===scoreLoadToken)finish();else finish(new Error("Richiesta superata"));});
+          api.error?.on(err=>finish(new Error(err?.message||"Errore alphaTab")));
+          timer=setTimeout(()=>finish(new Error("Rendering non completato")),12000);
+          isInitializingScore=true;api.tex(tex);
+        } catch(e){finish(e);}
+      });
+    }
+    $("reload-tab-btn").onclick=async()=>{
+      const run=benchmarkRuns.find(r=>r.id===$("listen-run").value), inst=run?.tab||activeTabKey;
+      if(!currentSong||!inst)return;
+      asciiMode=false;applyViewMode();
+      try{await displayScore(inst,run,true);}catch(e){$("tab-load-status").textContent=e.message;}
+    };
+    async function displayScore(inst,run,force=false) {
+      const song=currentSong, key=`${song.slug}:${run?.id||"active"}:${inst}`;
+      updateMusicalOptions(run);
+      if(!force && displayedScoreKey===key)return;
+      optionsContext=""; const token=++scoreLoadToken; displayedScoreKey="";
+      $("tab-load-status").textContent="Caricamento TAB...";
+      const base = `/library/${song.slug}/${run?"benchmarks/"+run.id+"/":""}tabs/${inst}`;
+      const bust = `?t=${Date.now()}`;
+      $("dl-xml").href = `${base}.musicxml`;
+      $("dl-mid").href = `${base}.mid`;
+      $("dl-txt").href = `${base}.txt`;
+      const exportName = `${song.title || song.slug} - ${inst}${run ? " - " + run.actual_engine : ""}`.replace(/[\\/:*?"<>|]/g,"_");
+      $("dl-xml").download=exportName+".musicxml";
+      $("dl-mid").download=exportName+".mid";
+      $("dl-txt").download=exportName+".txt";
+      $("dl-zip").href = `/api/songs/${currentSong.slug}/zip`;
+      $("dl-diagnostic").href = `/api/songs/${currentSong.slug}/zip?diagnostic=true`;
+
+      let files;
+      for(let attempt=0;attempt<3;attempt++){
+        try { files=await Promise.all([
+        fetch(`${base}.atex${bust}`).then(r => {if(!r.ok)throw new Error("Tablatura non disponibile");return r.text();}),
+        fetch(`${base}.txt${bust}`).then(r => {if(!r.ok)throw new Error("TAB testo non disponibile");return r.text();}),
+        fetch(`${base}.sync.json${bust}`).then(r => r.ok ? r.json() : []).catch(() => []),
+      ]);break;}catch(e){
+          if(token!==scoreLoadToken||song!==currentSong)return;
+          if(attempt===2){$("tab-load-status").textContent="TAB: "+e.message+" — usa Ricarica TAB";throw e;}
+          await new Promise(r=>setTimeout(r,350*(attempt+1)));
+        }
+      }
+      const [tex,ascii,syncRes]=files;
+      if(token!==scoreLoadToken || song!==currentSong)return;
+      updateMusicalOptions(run);
+      $("auto-midi-sync-status").textContent=run?"Prova comparativa: "+run.actual_engine+" · TAB separata":"";
+      $("ascii-container").textContent = ascii;
+      baseSyncPoints = Array.isArray(syncRes) ? syncRes : [];
+      if(inst.startsWith("guitar")) {
+        if(offsetDebounceTimer) clearTimeout(offsetDebounceTimer);
+        syncOffsetMs=0; $("sync-offset-slider").value=0; $("sync-offset-num").value=0; updateCursorSummary();
+      }
+      refreshClick();
+      if($("listen-click").checked) restartListening();
+
+      if(asciiMode){resetScoreRenderer();applyViewMode();$("tab-load-status").textContent="Vista testo pronta";return;}
+      applyViewMode();
+      for(let attempt=0;attempt<2;attempt++){
+        if(token!==scoreLoadToken||song!==currentSong)return;
+        try{
+          await renderTexChecked(tex,token);
+          if(token!==scoreLoadToken||song!==currentSong)return;
+          displayedScoreKey=key;$("tab-load-status").textContent="";return;
+        }catch(e){
+          if(token!==scoreLoadToken||song!==currentSong)return;
+          $("tab-load-status").textContent=attempt===0?"Nuovo tentativo rendering...":"Grafica non disponibile: "+e.message+" — usa Ricarica TAB";
+        }
+      }
+      resetScoreRenderer();asciiMode=true;applyViewMode();
+    }
+
+    function applyViewMode() {
+      $("tab-viewport").style.display = asciiMode ? "none" : "block";
+      $("ascii-container").style.display = asciiMode ? "block" : "none";
+      $("view-mode-btn").textContent = asciiMode ? "Vista: Testo" : "Vista: Grafica";
+    }
+
+    function songNeedsPreparation(song) {
+      if (!song) return false;
+      const offsets=song.midi_offsets_ms||{}, results=song.auto_sync_results||{};
+      const needsSync=uiMode==="auto" && (song.tabs||[]).some(t=>!(t in offsets) && (!(t in results)||results[t]?.auto_safe));
+      const needsSections=uiMode==="auto" && !song.sections?.length && !song.sections_checked;
+      return needsSync || needsSections || song.rhythm_revision!==397 || Boolean(song.tabs?.length && song.notation_revision!==3100);
+    }
+    let prepareInFlight=null;
+    async function prepareSong(song) {
+      const slug=song.slug;
+      if(prepareInFlight?.slug===slug) return prepareInFlight.promise;
+      const promise=(async()=>{
+        const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/regenerate`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({auto_prepare:uiMode==="auto",detect_articulations:false})});
+        if(!res.ok)throw new Error(await res.text());
+        return res.json();
+      })();
+      prepareInFlight={slug,promise};
+      try{return await promise;}finally{if(prepareInFlight?.promise===promise)prepareInFlight=null;}
+    }
+
+    const GUITAR_AI_KEYS = ["guitar_ai_lead","guitar_ai_rhythm"];
+    function guitarMixerStems(song,mode) {
+      const original=(song.stems||[]).filter(k=>!GUITAR_AI_KEYS.includes(k));
+      if(mode==="standard" || !song.guitar_ai) return original;
+      const first=original.findIndex(k=>k==="guitar"||k.startsWith("guitar_"));
+      if(first<0)return original;
+      return [...original.slice(0,first),...GUITAR_AI_KEYS,...original.slice(first).filter(k=>k!=="guitar"&&!k.startsWith("guitar_"))];
+    }
+    function updateGuitarAiUI(song, preferred) {
+      const select=$("guitar-audio-select"), info=song.guitar_ai;
+      const available=!!(info?.stems && GUITAR_AI_KEYS.every(k=>info.stems.includes(k)));
+      for(const opt of select.options) if(opt.value!=="standard")opt.disabled=!available;
+      select.value=available && ["ai","ai_lead","ai_rhythm"].includes(preferred)?preferred:"standard";
+      $("split-timbres-check").disabled=select.value!=="standard";
+      $("split-timbres-check").title=select.value!=="standard"?"Lead/Rhythm sono già separate a livello audio; split timbri MIDI non applicato.":"";
+      $("guitar-ai-split-btn").disabled=!!activeOnDemandJobId || !(song.stems||[]).some(k=>k==="guitar"||k.startsWith("guitar_"));
+      $("guitar-ai-status").textContent=available?`STEM salvati · ${info.total_sec??"n/d"} s · VRAM ${info.peak_vram_mb??"n/d"} MB · ascolta con Solo. Lead/Rhythm ≠ Pulita/Distorta.`:"Genera i due STEM e ascoltali prima di trascrivere. Primo uso: download ~337 MB.";
+      if(available && Number.isFinite(info.chunk_samples) && info.chunk_samples<132300)$("guitar-ai-status").textContent+=` · Fallback VRAM: blocchi ${(info.chunk_samples/44100).toFixed(1)} s invece di 3 s. Verifica possibili residui.`;
+      if(available && info.max_output_excess_samples>0)$("guitar-ai-status").textContent+=` · Output blocco eccedente, tagliato fino a ${(1000*info.max_output_excess_samples/44100).toFixed(1)} ms.`;
+      if(available && info.max_output_shortfall_samples>0)$("guitar-ai-status").textContent+=` · Output blocco accorciato fino a ${(1000*info.max_output_shortfall_samples/44100).toFixed(1)} ms.`;
+      if(available && Object.values(info.stats||{}).some(s=>s.rms_dbfs < -65))$("guitar-ai-status").textContent+=" Attenzione: una parte è silenziosa; scegli solo quella udibile.";
+      return select.value;
+    }
+    async function loadSong(preferredGuitarMode) {
+      const slug = $("song-select").value;
+      if (!slug) return;
+      const previousTab=currentSong?.slug===slug ? activeTabKey : null;
+      scrubbing = false; scrubWasPlaying = false;
+      pausePlayback(true);
+      $("status").textContent = "Caricamento e sincronizzazione tracce audio...";
+
+      currentSong = await (await fetch(`/api/songs/${slug}`)).json();
+      let prepareError="";
+      if (songNeedsPreparation(currentSong)) {
+        $("status").textContent = "Aggiornamento notazione e analisi automatica...";
+        try { currentSong=await prepareSong(currentSong); }
+        catch(e) { prepareError="Aggiornamento: "+e.message; }
+      }
+      const guitarMode=updateGuitarAiUI(currentSong,typeof preferredGuitarMode==="string"?preferredGuitarMode:currentSong.guitar_ai?.default_view);
+      const mixerStems=guitarMixerStems(currentSong,guitarMode);
+      if (audioCtx) { try { await audioCtx.close(); } catch {} }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      buffers = {}; gains = {};
+      optionsContext=""; ++scoreLoadToken; displayedScoreKey=""; ++previewToken; previewBuffer=null; clickBuffer=null; benchmarkRuns=[]; baseSyncPoints=[];
+      outputLimiter=audioCtx.createDynamicsCompressor();
+      outputLimiter.threshold.value=-3; outputLimiter.knee.value=3;
+      outputLimiter.ratio.value=12; outputLimiter.attack.value=.003; outputLimiter.release.value=.12;
+      outputLimiter.connect(audioCtx.destination);
+      previewGain=audioCtx.createGain(); previewGain.connect(outputLimiter);
+      clickGain=audioCtx.createGain(); clickGain.connect(outputLimiter);
+      $("listen-source").value="audio"; $("listen-run").replaceChildren(new Option("Tab attiva","")); $("listen-status").textContent="";
+      refreshBenchmarks();
+      state = { muted: {}, solo: {}, vol: {} };
+      loopA = null; loopB = null; loopEnabled = false;
+      syncOffsetMs = 0;
+      updateCursorSummary();
+      $("sync-offset-slider").value = 0;
+      $("sync-offset-num").value = 0;
+      $("loop-a-btn").textContent = "A: --";
+      $("loop-b-btn").textContent = "B: --";
+      $("loop-toggle-btn").classList.remove("active");
+
+      await Promise.all(mixerStems.map(async (stem) => {
+        const arr = await (await fetch(`/library/${slug}/stems/${stem}.mp3`)).arrayBuffer();
+        buffers[stem] = await audioCtx.decodeAudioData(arr);
+
+        const g = audioCtx.createGain();
+        g.connect(outputLimiter);
+        gains[stem] = g;
+        state.vol[stem] = 1.0;
+        state.muted[stem] = false;
+        state.solo[stem] = false;
+      }));
+
+      duration = Math.max(...Object.values(buffers).map(b => b.duration));
+      offset = 0;
+      $("seek-bar").max = duration;
+      $("seek-bar").value = 0;
+      $("time-tot").textContent = fmt(duration);
+      $("time-cur").textContent = "0:00";
+
+      const list = $("stems-list");
+      list.innerHTML = "";
+      for (const stem of mixerStems) {
+        const niceName = STEM_DISPLAY_NAMES[stem] || stem;
+        const row = document.createElement("div");
+        row.className = "stem-row";
+        const hasMidi = Array.isArray(currentSong.tabs) && currentSong.tabs.includes(stem);
+        row.innerHTML = `
+          <span style="font-size:13px;">${niceName}</span>
+          <input type="range" min="0" max="1.25" step="0.02" value="1" />
+          <button class="mute">M</button>
+          <button class="solo">S</button>
+          <span class="stem-dl-group">
+            <a class="stem-dl-btn" href="/api/songs/${slug}/stems/${stem}/download?fmt=mp3" download title="Scarica ${niceName} in MP3">MP3</a>
+            <a class="stem-dl-btn" href="/api/songs/${slug}/stems/${stem}/download?fmt=wav" download title="Scarica ${niceName} in WAV">WAV</a>
+            <a class="stem-dl-btn stem-mid-dl ${hasMidi ? "" : "disabled"}" data-stem="${stem}" href="/api/songs/${slug}/stems/${stem}/download?fmt=mid" download title="${hasMidi ? "Scarica MIDI" : "Trascrivi prima questo strumento per abilitare il MIDI"}">MIDI</a>
+          </span>
+        `;
+        row.querySelector("input").oninput = (e) => {
+          state.vol[stem] = parseFloat(e.target.value);
+          updateGains();
+        };
+        row.querySelector(".mute").onclick = (e) => {
+          state.muted[stem] = !state.muted[stem];
+          e.target.classList.toggle("active", state.muted[stem]);
+          updateGains();
+        };
+        row.querySelector(".solo").onclick = (e) => {
+          state.solo[stem] = !state.solo[stem];
+          e.target.classList.toggle("active", state.solo[stem]);
+          updateGains();
+        };
+        list.appendChild(row);
+      }
+
+      renderEnginePills(currentSong);
+      renderSectionsBar(currentSong);
+
+      $("transcribe-panel").style.display = "block";
+      $("transport-card").style.display = "block";
+      $("mixer-card").style.display = "block";
+      $("tab-card").style.display = "block";
+      $("status").textContent = `Pronto: ${currentSong.title} (${currentSong.bpm} BPM) — ${mixerStems.length} tracce sincronizzate.`;
+
+      // Sincronizza i controlli Tab & Spartito (Passaggio 3) con le opzioni del brano caricato
+      const cOpts = currentSong.cleanup_options || {};
+      $("filter-ghost-check").checked = cOpts.filter_ghost_notes !== false;
+      $("suppress-octaves-check").checked = cOpts.suppress_octaves !== false;
+      $("strum-grouping-check").checked = cOpts.strum_grouping !== false;
+      $("merge-sustain-check").checked = Boolean(cOpts.merge_sustain);
+      $("detect-art-check").checked = false;
+      $("adaptive-quant-check").checked = cOpts.adaptive_quantization !== false;
+      $("smart-cleanup-check").checked = cOpts.smart_cleanup !== false;
+      const tOpts = currentSong.tunings || {};
+      if (tOpts.bass) $("bass-tuning-select").value = tOpts.bass;
+      if (tOpts.guitar) $("guitar-tuning-select").value = tOpts.guitar;
+      if (tOpts.trumpet) $("trumpet-key-select").value = tOpts.trumpet;
+      if (tOpts.sax) $("sax-key-select").value = tOpts.sax;
+      $("bpm-mult-select").value = String(currentSong.bpm_multiplier || 1);
+      currentDownbeatShift = parseInt(currentSong.downbeat_shift || 0, 10);
+      $("db-shift-val").textContent = (currentDownbeatShift > 0 ? "+" : "") + currentDownbeatShift;
+      $("regen-status").textContent = prepareError;
+
+      if (currentSong.tabs.length > 0) {
+        const nextTab=currentSong.tabs.includes(previousTab)?previousTab:currentSong.tabs[0];
+        renderTabButtons(currentSong, nextTab);
+        await loadTab(nextTab);
+      } else {
+        activeTabKey = null;
+        resetScoreRenderer();
+        $("tab-buttons").innerHTML = "";
+        $("tab-container").innerHTML = "<div style='padding:30px;text-align:center;color:#475569;font-size:14px;'>Nessuna tablatura ancora generata per questo brano.<br>Usa <strong>Passaggio 2 → Trascrivi Ora</strong> per generare lo strumento desiderato.</div>";
+        $("ascii-container").textContent = "Nessuna tablatura ancora generata. Usa Passaggio 2 -> Trascrivi Ora.";
+      }
+    }
+
+    $("guitar-audio-select").onchange=async()=>{
+      if(!currentSong || activeOnDemandJobId)return;
+      const mode=$("guitar-audio-select").value;
+      $("song-select").value=currentSong.slug;
+      try{await loadSong(mode);}catch(e){$("guitar-ai-status").textContent=e.message;}
+    };
+    $("guitar-ai-split-btn").onclick=async()=>{
+      if(!currentSong||activeOnDemandJobId)return;
+      const slug=currentSong.slug, btn=$("guitar-ai-split-btn");
+      btn.disabled=true; $("ondemand-run-btn").disabled=true; $("guitar-audio-select").disabled=true;
+      $("ondemand-progress-wrap").style.display="block"; $("ondemand-progress-bar").style.width="5%";
+      try{
+        const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/guitar-ai`,{method:"POST"});
+        const data=await res.json(); if(!res.ok)throw new Error(data.detail||"Errore separazione AI");
+        activeOnDemandJobId=data.job_id;
+        $("cancel-ondemand-btn").style.display="inline-block"; $("cancel-ondemand-btn").disabled=false;
+        pollJob(data.job_id,{barId:"ondemand-progress-bar",statusId:"ondemand-status",onFinish:()=>{
+          activeOnDemandJobId=null; btn.disabled=false; $("ondemand-run-btn").disabled=false; $("guitar-audio-select").disabled=false; $("cancel-ondemand-btn").style.display="none";
+        },onDone:async()=>{
+          if(currentSong?.slug!==slug)return;
+          $("song-select").value=slug; await loadSong("ai");
+          $("ondemand-status").textContent="STEM AI pronti. Ascolta Lead e Rhythm separatamente con Solo prima della trascrizione.";
+        }});
+      }catch(e){btn.disabled=false;$("ondemand-run-btn").disabled=false;$("guitar-audio-select").disabled=false;$("ondemand-status").textContent=e.message;}
+    };
+    $("load-btn").onclick = loadSong;
+    $("del-btn").onclick = async () => {
+      const slug = $("song-select").value;
+      if (!slug || !confirm(`Eliminare '${slug}' dalla libreria?`)) return;
+      pausePlayback(true);
+      await fetch(`/api/songs/${slug}`, { method: "DELETE" });
+      $("transcribe-panel").style.display = "none";
+      $("transport-card").style.display = "none";
+      $("mixer-card").style.display = "none";
+      $("tab-card").style.display = "none";
+      $("engine-pills").innerHTML = "";
+      await initLibrary();
+    };
+    function setPosition(pos) {
+      offset = Math.max(0, Math.min(Number(pos) || 0, duration));
+      $("seek-bar").value = offset;
+      $("time-cur").textContent = fmt(offset);
+      pushTimeToAlphaTab(offset, true);
+    }
+    function seekPosition(pos, resume = isPlaying) {
+      const target = Math.max(0, Math.min(Number(pos) || 0, duration));
+      // Una ricerca esplicita fuori dal loop non deve rimbalzare al punto A.
+      if (loopEnabled && loopA !== null && loopB !== null && (target < loopA || target >= loopB)) {
+        loopEnabled = false;
+        $("loop-toggle-btn").classList.remove("active");
+      }
+      if (resume && target < duration) return playFrom(target, !isPlaying);
+      pausePlayback(true);
+      setPosition(target);
+    }
+    $("play-btn").onclick = () => isPlaying ? pausePlayback(true) : playFrom(offset >= duration ? 0 : offset, true);
+    $("stop-btn").onclick = () => {
+      scrubbing = false; scrubWasPlaying = false;
+      // Se il player è già fermo, non spostare la vista della tablatura.
+      pausePlayback(true);
+    };
+    $("rewind-btn").onclick = () => {
+      scrubbing = false; scrubWasPlaying = false;
+      pausePlayback(true);
+      setPosition(0);
+      $("tab-viewport").scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const seekBar = $("seek-bar");
+    seekBar.addEventListener("pointerdown", () => {
+      scrubbing = true;
+      scrubWasPlaying = isPlaying;
+      pausePlayback(true);
+    });
+    seekBar.addEventListener("input", () => {
+      const target = Number(seekBar.value);
+      if (scrubbing) setPosition(target);
+      else seekPosition(target);
+    });
+    function finishScrub() {
+      if (!scrubbing) return;
+      const target = Number(seekBar.value), resume = scrubWasPlaying;
+      scrubbing = false; scrubWasPlaying = false;
+      seekPosition(target, resume);
+    }
+    seekBar.addEventListener("change", finishScrub);
+    window.addEventListener("pointerup", finishScrub);
+    window.addEventListener("pointercancel", finishScrub);
+    window.addEventListener("blur", finishScrub);
+    $("speed-slider").oninput = (e) => {
+      const pos = getCurrentPos();
+      playbackRate = parseFloat(e.target.value);
+      $("speed-val").textContent = `${playbackRate.toFixed(2)}x`;
+      if (alphaApi) { try { alphaApi.playbackSpeed = playbackRate; } catch {} }
+      if (isPlaying) playFrom(pos, false);
+    };
+    $("loop-a-btn").onclick = () => {
+      loopA = getCurrentPos();
+      $("loop-a-btn").textContent = `A: ${fmt(loopA)}`;
+    };
+    $("loop-b-btn").onclick = () => {
+      loopB = getCurrentPos();
+      $("loop-b-btn").textContent = `B: ${fmt(loopB)}`;
+    };
+    $("loop-toggle-btn").onclick = (e) => {
+      loopEnabled = !loopEnabled;
+      e.target.classList.toggle("active", loopEnabled);
+    };
+    $("reset-mixer-btn").onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      for (const stem of Object.keys(gains)) {
+        state.vol[stem] = 1.0;
+        state.muted[stem] = false;
+        state.solo[stem] = false;
+      }
+      $("stems-list").querySelectorAll("input").forEach(i => i.value = 1);
+      $("stems-list").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      updateGains();
+    };
+    $("view-mode-btn").onclick = () => {
+      asciiMode = !asciiMode;
+      applyViewMode();
+      if(!asciiMode && !displayedScoreKey) $("reload-tab-btn").click();
+    };
+    $("autoscroll-btn").onclick = (e) => {
+      autoScrollEnabled = !autoScrollEnabled;
+      e.target.classList.toggle("active", autoScrollEnabled);
+      e.target.textContent = autoScrollEnabled ? "📜 Auto-Scroll: ON" : "📜 Auto-Scroll: OFF";
+      if (alphaApi && alphaApi.settings && alphaApi.settings.player) {
+        alphaApi.settings.player.scrollMode = autoScrollEnabled
+          ? (alphaTab.ScrollMode?.Continuous ?? "Continuous")
+          : (alphaTab.ScrollMode?.Off ?? "Off");
+        if (typeof alphaApi.updateSettings === "function") alphaApi.updateSettings();
+      }
+    };
+    $("expand-tab-btn").onclick = (e) => {
+      const vp = $("tab-viewport");
+      const expanded = vp.classList.toggle("expanded");
+      e.target.textContent = expanded ? "⤡ Riduci" : "⤢ Espandi";
+    };
+    function commitOffsetToAlphaTab() {
+      if (alphaApi && alphaApi.score) {
+        applySyncPointsToScore(alphaApi.score);
+        pushTimeToAlphaTab(getCurrentPos(), true);
+      }
+    }
+    function applyOffsetChange(val, immediate = false) {
+      const clamped = Math.max(-2000, Math.min(2000, parseInt(val, 10) || 0));
+      syncOffsetMs = clamped;
+      updateCursorSummary();
+      $("sync-offset-slider").value = clamped;
+      $("sync-offset-num").value = clamped;
+      if (offsetDebounceTimer) clearTimeout(offsetDebounceTimer);
+      if (immediate) {
+        commitOffsetToAlphaTab();
+      } else {
+        offsetDebounceTimer = setTimeout(commitOffsetToAlphaTab, 70);
+      }
+    }
+    $("sync-offset-slider").oninput = (e) => applyOffsetChange(e.target.value, false);
+    $("sync-offset-slider").onchange = (e) => applyOffsetChange(e.target.value, true);
+    $("sync-offset-num").onchange = (e) => applyOffsetChange(e.target.value, true);
+    $("sync-m100").onclick = () => applyOffsetChange(syncOffsetMs - 100, true);
+    $("sync-m25").onclick = () => applyOffsetChange(syncOffsetMs - 25, true);
+    $("sync-m5").onclick = () => applyOffsetChange(syncOffsetMs - 5, true);
+    $("sync-p5").onclick = () => applyOffsetChange(syncOffsetMs + 5, true);
+    $("sync-p25").onclick = () => applyOffsetChange(syncOffsetMs + 25, true);
+    $("sync-p100").onclick = () => applyOffsetChange(syncOffsetMs + 100, true);
+    $("sync-reset-btn").onclick = () => applyOffsetChange(0, true);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        if (currentSong) {
+          e.preventDefault();
+          isPlaying ? pausePlayback(true) : playFrom(offset, true);
+        }
+      }
+    });
+
+    // =========================================================================
+    // PASSAGGIO 2: TRASCRIZIONE ON-DEMAND (MULTI-STRUMENTO)
+    // =========================================================================
+    function getOnDemandInstruments() {
+      return Array.from(document.querySelectorAll(".ondemand-inst-chk:checked")).map(el => el.value);
+    }
+    function setOnDemandInstruments(list) {
+      const set = new Set(list);
+      document.querySelectorAll(".ondemand-inst-chk").forEach(el => { el.checked = set.has(el.value); });
+    }
+    $("preset-tr-all").onclick = () => setOnDemandInstruments(["bass", "guitar", "piano", "trumpet", "sax"]);
+    $("preset-tr-bass").onclick = () => setOnDemandInstruments(["bass"]);
+    $("preset-tr-bg").onclick = () => setOnDemandInstruments(["bass", "guitar"]);
+    $("cancel-ondemand-btn").onclick = async () => {
+      if (!activeOnDemandJobId) return;
+      $("cancel-ondemand-btn").disabled = true;
+      $("ondemand-status").textContent = "⏹ Interruzione trascrizione e liberazione GPU...";
+      try { await fetch(`/api/jobs/${activeOnDemandJobId}/cancel`, { method: "POST" }); } catch {}
+    };
+
+    $("ondemand-run-btn").onclick = async () => {
+      if (!currentSong || activeOnDemandJobId) return;
+      const insts = getOnDemandInstruments();
+      const guitarSource=$("guitar-audio-select").value;
+      if (!insts.length) {
+        $("ondemand-status").textContent = "⚠️ Seleziona almeno uno strumento da trascrivere.";
+        return;
+      }
+      if($("transcriber-select").value==="fcpe_onset" && insts.some(i=>i==="guitar"||i==="piano")) {
+        $("ondemand-status").textContent="FCPE è monofonico: deseleziona chitarra/piano o scegli Ibrido Pro."; return;
+      }
+      const btn = $("ondemand-run-btn");
+      btn.disabled = true;
+      $("guitar-ai-split-btn").disabled=true; $("guitar-audio-select").disabled=true;
+      $("ondemand-progress-wrap").style.display = "block";
+      $("ondemand-progress-bar").style.width = "5%";
+      $("ondemand-status").textContent = `Avvio trascrizione (${insts.join(", ")})...`;
+
+      try {
+        const res = await fetch(`/api/songs/${currentSong.slug}/transcribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            instruments: insts,
+            guitar_audio_source: guitarSource,
+            auto_sync: uiMode === "auto",
+            smart_cleanup: uiMode !== "pro" || $("smart-cleanup-check").checked,
+            transcriber_engine: $("transcriber-select").value,
+            bass_tuning: $("bass-tuning-select").value,
+            guitar_tuning: $("guitar-tuning-select").value,
+            trumpet_key: $("trumpet-key-select").value,
+            sax_key: $("sax-key-select").value,
+            split_guitar_timbres: guitarSource==="standard" && $("split-timbres-check").checked,
+            filter_ghost_notes: effectiveCheck("filter-ghost-check"),
+            suppress_octaves: effectiveCheck("suppress-octaves-check"),
+            strum_grouping: effectiveCheck("strum-grouping-check"),
+            detect_articulations: effectiveCheck("detect-art-check"),
+            adaptive_quantization: effectiveCheck("adaptive-quant-check"),
+            dereverb_guitar: effectiveCheck("dereverb-guitar-check"),
+            isolate_winds: effectiveCheck("isolate-winds-check"),
+            merge_sustain: effectiveCheck("merge-sustain-check"),
+          }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const { job_id } = await res.json();
+        activeOnDemandJobId = job_id;
+        $("cancel-ondemand-btn").style.display = "inline-block";
+        $("cancel-ondemand-btn").disabled = false;
+
+        pollJob(job_id, {
+          barId: "ondemand-progress-bar",
+          statusId: "ondemand-status",
+          onFinish: () => {
+            activeOnDemandJobId = null;
+            btn.disabled = false;
+            $("guitar-ai-split-btn").disabled=false; $("guitar-audio-select").disabled=false;
+            $("cancel-ondemand-btn").style.display = "none";
+          },
+          onDone: async (result) => {
+            currentSong = result;
+            renderEnginePills(currentSong);
+            renderSectionsBar(currentSong);
+            refreshStemMidiLinks(currentSong);
+            const aiTarget=insts.includes("guitar") && guitarSource!=="standard" ? (guitarSource==="ai_rhythm"?"guitar_ai_rhythm":"guitar_ai_lead") : null;
+            const targetKey = aiTarget && currentSong.tabs.includes(aiTarget) ? aiTarget : (currentSong.tabs.includes(insts[0]) ? insts[0] : currentSong.tabs[currentSong.tabs.length - 1]);
+            renderTabButtons(currentSong, targetKey);
+            if (targetKey) {
+              const result=(currentSong.auto_sync_results || {})[targetKey];
+              if(result?.auto_safe && (currentSong.midi_offsets_ms || {})[targetKey]===result.offset_ms) applyOffsetChange(0,true);
+              await loadTab(targetKey);
+            }
+            setTimeout(() => { $("ondemand-progress-wrap").style.display = "none"; }, 2000);
+          },
+        });
+      } catch (err) {
+        btn.disabled = false;
+        $("guitar-ai-split-btn").disabled=false; $("guitar-audio-select").disabled=false;
+        $("ondemand-status").textContent = `❌ Errore: ${err.message}`;
+      }
+    };
+
+    // =========================================================================
+    // PASSAGGIO 3: RIGENERAZIONE ISTANTANEA TAB & EXPORT PDF
+    // =========================================================================
+    function updateDbShiftUI(val) {
+      currentDownbeatShift = Math.max(-8, Math.min(8, val));
+      $("db-shift-val").textContent = (currentDownbeatShift > 0 ? "+" : "") + currentDownbeatShift;
+    }
+    $("db-shift-m1").onclick = () => updateDbShiftUI(currentDownbeatShift - 1);
+    $("db-shift-p1").onclick = () => updateDbShiftUI(currentDownbeatShift + 1);
+    $("db-shift-reset").onclick = () => updateDbShiftUI(0);
+
+    $("auto-midi-sync-btn").onclick = async () => {
+      if (!currentSong || !activeTabKey) return;
+      const trial=benchmarkRuns.find(r=>r.id===$("listen-run").value);
+      if(trial){
+        const slug=currentSong.slug, btn=$("auto-midi-sync-btn"), regen=$("regen-apply-btn"), status=$("auto-midi-sync-status");
+        if(regen.disabled)return; btn.disabled=true;regen.disabled=true;status.textContent="Analisi DSP della prova...";
+        try{
+          const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/benchmarks/${trial.id}/auto-midi-sync?smart_cleanup=${$("smart-cleanup-check").checked}`,{method:"POST"});
+          const d=await res.json();if(!res.ok)throw new Error(d.detail);
+          if(currentSong?.slug!==slug||$("listen-run").value!==trial.id)return;
+          $("midi-note-offset").value=d.offset_ms;
+          if(!d.auto_safe){status.textContent=`Offset proposto ${d.offset_ms} ms · ${d.confidence}. Premi Applica solo se corretto.`;return;}
+          regen.disabled=false;const ok=await regen.onclick(d.offset_ms);status.textContent=ok?`Offset ${d.offset_ms} ms salvato nella prova.`:"Rigenerazione non riuscita.";
+        }catch(e){status.textContent=e.message;}finally{btn.disabled=false;regen.disabled=false;}return;
+      }
+      const slug = currentSong.slug, tab = activeTabKey;
+      const btn = $("auto-midi-sync-btn"), regen = $("regen-apply-btn");
+      if (regen.disabled) return;
+      btn.disabled = true;
+      regen.disabled = true;
+      const status = $("auto-midi-sync-status");
+      status.textContent = "Analisi DSP audio/MIDI (CPU)...";
+      try {
+        const res = await fetch(`/api/songs/${encodeURIComponent(slug)}/auto-midi-sync/${encodeURIComponent(tab)}?smart_cleanup=${uiMode !== "pro" || $("smart-cleanup-check").checked}&detect_slides=${effectiveCheck("detect-art-check")}`, {method:"POST"});
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        if (currentSong?.slug !== slug || activeTabKey !== tab) return;
+        const pitchInfo = tab === "bass" ? ` · pitch ${(data.pitch_score_zero*100).toFixed(1)}% → ${(data.pitch_score*100).toFixed(1)}%` : "";
+        const sustainFlags = (data.sustain_diagnostics || []).filter(x=>x.tail_without_pitch_support_sec>=0.5);
+        const sustainInfo = sustainFlags.length ? ` · ${sustainFlags.length} note lunghe da verificare (solo diagnostica)` : "";
+        const detail = ` · duplicati ${data.duplicate_notes || 0}`;
+        const msg = `Offset ${data.offset_ms} ms · affidabilità ${data.confidence} · ${data.notes} note · sezioni: ${data.segments.map(x=>x.offset_ms+" ms").join(", ")}${pitchInfo}${sustainInfo}${detail}`;
+        if (!data.auto_safe) {
+          status.textContent = msg + ". " + data.reasons.join(" ") + " Nessuna modifica applicata.";
+          if (confirm(msg + "\n" + data.reasons.join("\n") + "\n\nInserire la stima nel campo manuale? Poi premi Applica per salvarla.")) {
+            if (uiMode === "auto") setUiMode("manual");
+            $("midi-note-offset").value = data.offset_ms;
+            status.textContent = msg + " — proposta inserita, non ancora salvata.";
+          }
+          return;
+        }
+        $("midi-note-offset").value = data.offset_ms;
+        regen.disabled = false;
+        const success = await regen.onclick(data.offset_ms);
+        if (currentSong?.slug === slug && activeTabKey === tab) {
+          const saved = (currentSong.midi_offsets_ms || {})[tab];
+          if (success && saved === data.offset_ms) {
+            applyOffsetChange(0, true);
+            status.textContent = msg + " — salvato. Offset cursore azzerato.";
+          } else status.textContent = msg + " — controlla l'esito della rigenerazione.";
+        }
+      } catch (err) {
+        if (currentSong?.slug === slug && activeTabKey === tab) status.textContent = `Auto Sync: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        regen.disabled = false;
+      }
+    };
+
+    $("regen-apply-btn").onclick = async (syncOverride) => {
+      if (!currentSong) return;
+      const trial=benchmarkRuns.find(r=>r.id===$("listen-run").value);
+      if(trial){
+        const btn=$("regen-apply-btn"), slug=currentSong.slug;if(btn.disabled)return false;btn.disabled=true;
+        try{
+          const payload={smart_cleanup:$("smart-cleanup-check").checked,filter_ghost_notes:$("filter-ghost-check").checked,suppress_octaves:$("suppress-octaves-check").checked,strum_grouping:$("strum-grouping-check").checked,merge_sustain:$("merge-sustain-check").checked,adaptive_quantization:$("adaptive-quant-check").checked,bass_tuning:$("bass-tuning-select").value,guitar_tuning:$("guitar-tuning-select").value,bpm_multiplier:Number($("bpm-mult-select").value),downbeat_shift:currentDownbeatShift,midi_offset_ms:Number.isFinite(syncOverride)?syncOverride:Number($("midi-note-offset").value||0)};
+          $("regen-status").textContent="Rigenerazione prova...";
+          const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/benchmarks/${trial.id}/regenerate`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await res.json();if(!res.ok)throw new Error(d.detail);
+          if(currentSong?.slug!==slug||$("listen-run").value!==trial.id)return false;
+          optionsContext="";displayedScoreKey="";await refreshBenchmarks();$("listen-variant").value="score";await refreshPreview();$("regen-status").textContent="Prova aggiornata (TAB attiva invariata).";return true;
+        }catch(e){$("regen-status").textContent=e.message;return false;}finally{btn.disabled=false;}
+      }
+      const btn = $("regen-apply-btn");
+      if (btn.disabled) return;
+      const requestSlug = currentSong.slug;
+      btn.disabled = true;
+      $("regen-status").textContent = "Rigenerazione tab dal MIDI...";
+      try {
+        const res = await fetch(`/api/songs/${currentSong.slug}/regenerate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            smart_cleanup: uiMode !== "pro" || $("smart-cleanup-check").checked,
+            filter_ghost_notes: effectiveCheck("filter-ghost-check"),
+            suppress_octaves: effectiveCheck("suppress-octaves-check"),
+            strum_grouping: effectiveCheck("strum-grouping-check"),
+            detect_articulations: effectiveCheck("detect-art-check"),
+            adaptive_quantization: effectiveCheck("adaptive-quant-check"),
+            merge_sustain: effectiveCheck("merge-sustain-check"),
+            bass_tuning: $("bass-tuning-select").value,
+            guitar_tuning: $("guitar-tuning-select").value,
+            trumpet_key: $("trumpet-key-select").value,
+            sax_key: $("sax-key-select").value,
+            bpm_multiplier: uiMode === "auto" ? (currentSong.bpm_multiplier || 1) : (parseFloat($("bpm-mult-select").value) || 1.0),
+            downbeat_shift: uiMode === "auto" ? (currentSong.downbeat_shift || 0) : currentDownbeatShift,
+            auto_prepare: uiMode === "auto",
+            midi_offset_tab: activeTabKey || null,
+            midi_offset_ms: activeTabKey ? (Number.isFinite(syncOverride) ? syncOverride : uiMode === "auto" ? null : Math.max(-2000,Math.min(2000,parseInt($("midi-note-offset").value,10)||0))) : null,
+          }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const updatedSong = await res.json();
+        if (currentSong?.slug !== requestSlug) return false;
+        currentSong = updatedSong;
+        renderEnginePills(currentSong);
+        renderSectionsBar(currentSong);
+        const targetKey = activeTabKey || currentSong.tabs[0];
+        renderTabButtons(currentSong, targetKey);
+        if (targetKey) await loadTab(targetKey);
+        $("regen-status").textContent = "✅ Tab aggiornata!";
+        setTimeout(() => { $("regen-status").textContent = ""; }, 2500);
+        return true;
+      } catch (err) {
+        $("regen-status").textContent = `❌ Errore: ${err.message}`;
+        return false;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $("export-pdf-btn").onclick = () => {
+      if (!currentSong || !activeTabKey) {
+        alert("Carica o genera prima una tablatura/spartito da esportare in PDF.");
+        return;
+      }
+      if (!asciiMode && alphaApi && typeof alphaApi.print === "function") {
+        alphaApi.print();
+      } else {
+        const w = window.open("", "_blank");
+        if (!w) { alert("Consenti i popup per esportare in PDF."); return; }
+        const txt = $("ascii-container").textContent || "";
+        w.document.write(`<html><head><title>${currentSong.title} - ${activeTabKey}</title><style>body{font-family:monospace;white-space:pre;font-size:11px;padding:16px;}</style></head><body>${txt.replace(/</g, "&lt;")}</body></html>`);
+        w.document.close();
+        w.focus();
+        w.print();
+      }
+    };
+
+
+    $("sec-edit-close").onclick = () => { $("sections-editor").style.display = "none"; };
+    $("sec-add-btn").onclick = () => {
+      const curBar = getCurrentBarNumber1Based();
+      addSectionEditRow("Nuova Sezione", curBar);
+    };
+    function shiftSectionDraft(delta) {
+      const inputs = Array.from(document.querySelectorAll("#sec-edit-rows .sec-bar-in"));
+      const old = inputs.map(el => Math.max(1, parseInt(el.value, 10) || 1));
+      // Mantieni il marker iniziale, se presente. Nessuna modifica fino a Salva.
+      const next = old.map(n => n === 1 ? 1 : n + delta);
+      if (next.some(n => n < 1 || n > 999) || new Set(next).size !== next.length) {
+        $("sec-save-status").textContent = "Spostamento non possibile senza sovrapporre marker: correggi le battute individualmente.";
+        return;
+      }
+      inputs.forEach((el,i) => { el.value = next[i]; });
+      $("sec-save-status").textContent = "Spostamento in anteprima. Premi Salva per confermare.";
+    }
+    $("sec-shift-back").onclick = () => shiftSectionDraft(-1);
+    $("sec-shift-forward").onclick = () => shiftSectionDraft(1);
+    $("sec-save-btn").onclick = async () => {
+      if (!currentSong) return;
+      const rows = Array.from(document.querySelectorAll("#sec-edit-rows .sec-edit-row"));
+      const edited = [];
+      for (const r of rows) {
+        const lbl = r.querySelector(".sec-lbl-in").value.trim();
+        const bar1 = parseInt(r.querySelector(".sec-bar-in").value, 10) || 1;
+        if (lbl) edited.push({ label: lbl, bar: Math.max(0, bar1 - 1) });
+      }
+      const btn = $("sec-save-btn");
+      btn.disabled = true;
+      $("sec-save-status").textContent = "Salvataggio e aggiornamento spartito...";
+      try {
+        const res = await fetch(`/api/songs/${currentSong.slug}/regenerate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sections: edited }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        currentSong = await res.json();
+        renderSectionsBar(currentSong);
+        const targetKey = activeTabKey || currentSong.tabs[0];
+        if (targetKey) await loadTab(targetKey);
+      } catch (err) {
+        $("sec-save-status").textContent = `❌ Errore: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+
+    function refreshStemMidiLinks(song) {
+      if (!song) return;
+      const tabsSet = new Set(Array.isArray(song.tabs) ? song.tabs : []);
+      document.querySelectorAll(".stem-mid-dl").forEach((el) => {
+        const s = el.getAttribute("data-stem");
+        const ok = tabsSet.has(s);
+        el.classList.toggle("disabled", !ok);
+        el.title = ok ? "Scarica MIDI" : "Trascrivi prima questo strumento per abilitare il MIDI";
+      });
+    }
+
+    $("bulk-dl-btn").onclick = () => {
+      if (!currentSong) return;
+      const fmts = [];
+      if ($("bulk-fmt-mp3").checked) fmts.push("mp3");
+      if ($("bulk-fmt-wav").checked) fmts.push("wav");
+      if ($("bulk-fmt-mid").checked) fmts.push("mid");
+      if (!fmts.length) {
+        $("bulk-dl-status").textContent = "⚠️ Seleziona almeno un formato.";
+        return;
+      }
+      $("bulk-dl-status").textContent = fmts.includes("wav") ? "⏳ Preparazione WAV + ZIP..." : "⬇ Avvio download...";
+      const url = `/api/songs/${currentSong.slug}/download-stems?formats=${fmts.join(",")}`;
+      window.location.href = url;
+      setTimeout(() => { $("bulk-dl-status").textContent = ""; }, 3500);
+    };
+
+    initSystem();
+    initLibrary();
+  </script>
+</body>
+</html>

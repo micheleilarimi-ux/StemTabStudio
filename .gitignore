@@ -1,0 +1,23 @@
+# Ambienti virtuali e cache Python
+.venv/
+.venv_dettato/
+.venv_yourmt3/
+__pycache__/
+*.pyc
+
+# Dati pesanti, file audio/MIDI, configurazione locale e token
+library/
+library_backup/
+installatori/
+models/
+tools/
+config.json
+.app_profile/
+app.log
+.shutdown_requested
+*.wav
+*.mp3
+*.mid
+*.ckpt
+*.pth
+*.safetensors
