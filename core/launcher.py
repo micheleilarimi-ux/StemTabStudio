@@ -18,7 +18,7 @@ SHUTDOWN_FLAG = BASE_DIR / ".shutdown_requested"
 PORT = int(os.environ.get("STEMTAB_PORT", "8000"))
 LOCAL_URL = f"http://127.0.0.1:{PORT}"
 WIN_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-APP_VERSION = "v3.11.8 Pro"
+APP_VERSION = "v3.12.0 Pro"
 
 
 def setup_stdio_for_pythonw():

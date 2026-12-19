@@ -75,6 +75,9 @@ def apply_guards(notes,profile,offset_ms):
     from guitar_validation import filter_validated
     notes=filter_debleed(notes,profile,offset_ms)
     notes=filter_validated(notes,profile,offset_ms)
+    if (profile or {}).get("riff_refinement"):
+        from guitar_riff import apply as apply_riff
+        notes=apply_riff(notes,profile,offset_ms)
     return filter_tail(notes,profile)
 
 

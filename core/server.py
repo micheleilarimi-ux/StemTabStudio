@@ -43,7 +43,7 @@ WIN_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LIBRARY_DIR.mkdir(exist_ok=True)
 ensure_ffmpeg_in_path()
 
-app = FastAPI(title="Stem & Tab Studio v3.11.8 Pro")
+app = FastAPI(title="Stem & Tab Studio v3.12.0 Pro")
 
 executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 jobs: dict[str, dict] = {}
@@ -132,6 +132,8 @@ class TranscribeInstrumentRequest(BaseModel):
 
 
 class RegenerateRequest(BaseModel):
+    guitar_riff_refinement: Optional[bool] = None
+    guitar_riff_confirm_offset_ms: Optional[int] = None
     auto_prepare: bool = False
     auto_sections: bool = False
     smart_cleanup: Optional[bool] = None

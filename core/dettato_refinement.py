@@ -4,6 +4,7 @@ No note creation/deletion, pitch changes, onset shifts or audio modification.
 def options_for_engine(options, engine):
     out=dict(options or {})
     out['dettato_bass_refinement']=str(engine or '').lower().startswith('dettato') and out.get('dettato_bass_refinement',True)
+    out['muscriptor_riff_engine']=str(engine or '').strip().lower()=='muscriptor large'
     return out
 
 

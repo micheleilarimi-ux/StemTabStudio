@@ -23,7 +23,8 @@ def rebuild(root, run, refine=None, settings=None, debleed=None, confirm_debleed
             meta[key]=val
     for inst,key in [('bass','bass_tuning'),('guitar','guitar_tuning'),('trumpet','trumpet_key'),('sax','sax_key')]:
         if settings.get(key) is not None: meta.setdefault('tunings',{})[inst]=settings[key]
-    meta['cleanup_options']=a._resolve_cleanup_options(meta.get('cleanup_options') or {},**{k:settings[k] for k in ('smart_cleanup','filter_ghost_notes','suppress_octaves','merge_sustain','strum_grouping','adaptive_quantization') if settings.get(k) is not None})
+    old_riff_offset=int((meta.get('midi_offsets_ms') or {}).get(tab,0))
+    meta['cleanup_options']=a._resolve_cleanup_options(meta.get('cleanup_options') or {},**{k:settings[k] for k in ('smart_cleanup','filter_ghost_notes','suppress_octaves','merge_sustain','strum_grouping','adaptive_quantization','guitar_riff_refinement') if settings.get(k) is not None})
     if settings.get('midi_offset_ms') is not None: meta.setdefault('midi_offsets_ms',{})[tab]=max(-2000,min(2000,int(settings['midi_offset_ms'])))
     if refine is None: refine=result.get('dettato_bass_refinement',True)
     from dettato_refinement import options_for_engine
@@ -65,6 +66,12 @@ def rebuild(root, run, refine=None, settings=None, debleed=None, confirm_debleed
             opts['guitar_tail_profile']=inspect_tail(stem)
             opts['guitar_validation_source']=stem
             opts['guitar_combined_source']=root/'tabs'/'guitar.mid'
+        if tab=="guitar_distorted":
+            from guitar_riff import authorize,eligible
+            opts["guitar_riff_authorized"]=authorize(result,source,stem,root/'tabs'/'guitar.mid',
+                int((meta.get('midi_offsets_ms') or {}).get(tab,0)),old_riff_offset,
+                settings.get('guitar_riff_confirm_offset_ms'),
+                eligible(tab,opts) and not (expected and expected!=actual_stem))
         if ai_tab:
             sync_verification=trial_proof(result,stem,tab,source,pm,current,
                 enabled=bool(not opts['guitar_treated_audio'] and opts['guitar_debleed_enabled'] and opts.get('filter_ghost_notes',True)),

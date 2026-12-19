@@ -14,6 +14,8 @@ TRANSCRIPTION_DIRS = ("tabs", "benchmarks", ".midi_preview")
 def _without_transcription(meta):
     updated = dict(meta)
     updated["tabs"] = []
+    updated.pop("guitar_riff_consent",None)
+    updated.pop("guitar_riff_result",None)
     for key in ("tab_labels", "tab_kinds", "transcriber_by_tab", "midi_offsets_ms",
                 "auto_sync_results", "transcription_preprocessing"):
         updated[key] = {}

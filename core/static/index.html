@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Stem &amp; Tab Studio v3.11.8 Pro</title>
+  <title>Stem &amp; Tab Studio v3.12.0 Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
   <style>
     :root {
@@ -298,6 +298,10 @@
     }
     #tab-viewport.expanded { max-height: 82vh; }
     #tab-container { position: relative; width: 100%; }
+    .score-heading { text-align:center; color:#111; font-family:Georgia,serif; padding:8px 0 12px; }
+    .score-heading .score-title { font-size:28px; line-height:1.2; }
+    .score-heading .score-provenance { font:13px/1.5 Arial,sans-serif; color:#64748b; margin:4px 0; }
+    .score-heading .score-artist { font-size:16px; }
     .at-cursor-bar { background: rgba(59, 130, 246, 0.16); border-radius: 4px; }
     .at-cursor-beat {
       background: rgba(37, 99, 235, 0.95);
@@ -450,7 +454,7 @@
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="row">
-      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.11.8 PRO</span></h1>
+      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.12.0 PRO</span></h1>
       <span id="hw-badge" class="badge">Connessione...</span>
       <span id="hf-badge" class="badge" style="display:none;cursor:pointer;" title="Clicca per configurare il token Hugging Face"></span>
     </div>
@@ -850,12 +854,14 @@
         <div class="check-grid" style="margin-top: 10px;">
           <label class="pro-only"><input id="smart-cleanup-check" type="checkbox" checked /> <span>Deduplicazione MIDI tra tracce</span></label>
           <label class="pro-only"><input id="filter-ghost-check" type="checkbox" checked /> <span>🧹 Filtro note fantasma</span></label>
+          <label class="pro-only" id="guitar-riff-option" style="display:none"><input id="guitar-riff-check" type="checkbox" /> <span title="Solo distorta MuScriptor Large, dopo verifica audio/MIDI">Smart Riff (sperimentale)</span></label>
           <label class="pro-only"><input id="suppress-octaves-check" type="checkbox" checked /> <span>🎵 Sopprimi ottave spurie (+12)</span></label>
           <label class="pro-only"><input id="strum-grouping-check" type="checkbox" checked /> <span>🎸 Raggruppa pennate e durate accordi</span></label>
           <label class="pro-only"><input id="merge-sustain-check" type="checkbox" /> <span>🔗 Unisci micro-stacchi sustain</span></label>
           <input id="detect-art-check" type="checkbox" hidden disabled />
           <label class="manual-or-pro"><input id="adaptive-quant-check" type="checkbox" checked /> <span>Quantizzazione adattiva (1/16 → 1/32)</span></label>
         </div>
+        <div id="guitar-riff-status" class="muted" role="status" aria-live="polite" style="display:none"></div>
         <div class="row manual-or-pro" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border);">
           <span class="muted" style="font-weight:600;">🥁 Correzione Battute:</span>
           <label class="muted">Tempo (BPM):
@@ -922,6 +928,7 @@
     </div>
 
     <div id="tab-viewport">
+      <header id="score-heading" class="score-heading" hidden></header>
       <div id="tab-container"></div>
     </div>
     <pre id="ascii-container"></pre>
@@ -1020,6 +1027,7 @@
     let alphaApi = null;
     let baseSyncPoints = [];
     let displayedScoreKey = "", scoreLoadToken=0;
+    let displayedScoreInfo=null, printLayout=null;
     let syncOffsetMs = 0;
     let autoScrollEnabled = true;
     let isInitializingScore = false;
@@ -1814,6 +1822,8 @@
         : ((alphaTab.ScrollMode && alphaTab.ScrollMode.Off !== undefined) ? alphaTab.ScrollMode.Off : "Off");
 
       alphaApi = new alphaTab.AlphaTabApi($("tab-container"), {
+        // Keep the exact vector chunks of the viewer, including off-screen systems.
+        core: { engine:"svg", enableLazyLoading:false },
         display: { layoutMode: alphaTab.LayoutMode.Page, scale: 0.9 },
         player: {
           playerMode: playerModeExt,
@@ -1829,6 +1839,7 @@
       });
 
       const instance=alphaApi;
+      capturePrintLayout(instance);
       let syncReadyApplied=false;
       attachExternalHandler();
       alphaApi.playerReady.on(() => {
@@ -2053,6 +2064,7 @@
               }
             }
           }
+          const rf=r.guitar_silence_guard?.riff_refinement;if(rf&&rf.status!=="disabled"){const f=document.createElement("span");f.textContent=riffLabel(rf);row.append(f);}
           const av=r.guitar_silence_guard?.acoustic_validation;if(av?.status==='excluded'){const f=document.createElement("span");f.textContent=`Acoustic Note Validation: ${av.rejected.length} attacchi finali sospetti esclusi`;row.append(f);}
           const islands=r.guitar_silence_guard?.timbre_review||[];if(islands.length){const f=document.createElement("span");f.textContent=`Controllo timbro (solo segnalazione): ${islands.length} frammenti isolati · ${islands.map(x=>x.start_sec.toFixed(2)+'–'+x.end_sec.toFixed(2)+' s').join(', ')}`;row.append(f);}
           const overlap=r.guitar_silence_guard?.timbre_overlap;if(overlap?.duplicate_attacks){const f=document.createElement("span");f.textContent=`Timbri sovrapposti (non corretti): ${overlap.duplicate_attacks} coincidenze · ${overlap.zones.map(x=>x.start_sec.toFixed(2)+'–'+x.end_sec.toFixed(2)+' s').join(', ')}`;row.append(f);}
@@ -2102,14 +2114,49 @@
       if($("listen-source").value!=="audio") refreshPreview();
     }
 
+    function riffLabel(proof) {
+      if(!proof||!proof.status)return "Verifica la sincronia, attiva Smart Riff e premi Applica.";
+      if(proof.status==="checked"){
+        const bars=(proof.riff_bars||[]).map(x=>x.bar).filter(Number.isInteger);
+        const reviews=(proof.review||[]).map(x=>Number.isInteger(x.bar)?String(x.bar):Number.isFinite(x.start_sec)?x.start_sec.toFixed(2)+" s":"").filter(Boolean);
+        return "Smart Riff: "+(proof.timbre_removed||0)+" note escluse · "+(proof.chord_recovered||0)+" recuperate · "+(proof.grid_repairs||[]).length+" zone ritmiche · "+(bars.length?"battute "+bars.join(", "):"nessun riff corretto")+(reviews.length?" · Da ascoltare: "+reviews.join(", "):"");
+      }
+      return {disabled:"Smart Riff disattivato.",sync_review:"Smart Riff in attesa di conferma della sincronia: ascolta, poi Applica.",no_matching_source:"Smart Riff: MIDI separato non corrispondente al MIDI completo.",unsupported_grid:"Smart Riff: richiede BPM e fase originali.",meter_unsupported:"Smart Riff: metro non supportato.",unavailable:"Smart Riff: evidenza audio non disponibile."}[proof.status]||"Smart Riff non applicato: "+proof.status;
+    }
+    function riffEligible(run){
+      const tab=run?.tab||activeTabKey;
+      const engine=run?.actual_engine||(currentSong?.transcriber_by_tab||{})[tab];
+      return tab==="guitar_distorted" && engine==="MuScriptor large";
+    }
+    function riffPayload(run,syncOverride){
+      if(!riffEligible(run)||uiMode!=="pro"||Number.isFinite(syncOverride))return {};
+      const enabled=$("guitar-riff-check").checked;
+      if(!enabled)return {guitar_riff_refinement:false};
+      const saved=Number((run?.settings?.midi_offsets_ms||currentSong?.midi_offsets_ms||{}).guitar_distorted||0);
+      const offset=Number($("midi-note-offset").value||0);
+      const proof=run?.guitar_silence_guard?.riff_refinement||currentSong?.guitar_riff_result;
+      const consent=run?run.guitar_riff_consent:currentSong?.guitar_riff_consent;
+      if(offset!==saved)return {guitar_riff_refinement:true};
+      if(consent?.offset_ms===saved&&proof?.status==="checked")return {guitar_riff_refinement:true};
+      if(!confirm("Hai verificato in più punti la sincronia audio/MIDI con offset "+saved+" ms? Smart Riff corregge solo la TAB derivata. Conferma dopo l'ascolto.")){
+        $("guitar-riff-check").checked=false;
+        return {guitar_riff_refinement:false};
+      }
+      return {guitar_riff_refinement:true,guitar_riff_confirm_offset_ms:saved};
+    }
     let optionsContext="";
     function updateMusicalOptions(run) {
       $("regen-panel").style.display="";
       const key=`${currentSong?.slug}:${run?.id||"active"}:${run?.tab||activeTabKey}`;
       $("active-musical-options").disabled=Boolean(run && !/^(bass|guitar)/.test(run.tab));
+      const showRiff=riffEligible(run);
+      $("guitar-riff-option").style.display=showRiff?"":"none";
+      $("guitar-riff-status").style.display=showRiff?"":"none";
+      $("guitar-riff-status").textContent=showRiff?riffLabel(run?.guitar_silence_guard?.riff_refinement||(!run?currentSong?.guitar_riff_result:null)):"";
       if(key!==optionsContext){
         optionsContext=key;
         const m=run?.settings||currentSong||{}, c=m.cleanup_options||{}, t=m.tunings||{};
+        $("guitar-riff-check").checked=c.guitar_riff_refinement===true;
         for(const [id,k] of [["smart-cleanup-check","smart_cleanup"],["filter-ghost-check","filter_ghost_notes"],["suppress-octaves-check","suppress_octaves"],["strum-grouping-check","strum_grouping"],["merge-sustain-check","merge_sustain"],["adaptive-quant-check","adaptive_quantization"]]) $(id).checked=k==="merge_sustain"?Boolean(c[k]):c[k]!==false;
         for(const [id,k] of [["bass-tuning-select","bass"],["guitar-tuning-select","guitar"],["trumpet-key-select","trumpet"],["sax-key-select","sax"]]) if(t[k]) $(id).value=t[k];
         $("bpm-mult-select").value=String(m.bpm_multiplier||1);updateDbShiftUI(Number(m.downbeat_shift||0));
@@ -2124,7 +2171,7 @@
       $("regen-panel").open=true;
     };
     function resetScoreRenderer() {
-      const old=alphaApi; alphaApi=null; isInitializingScore=false;
+      const old=alphaApi; alphaApi=null; isInitializingScore=false; printLayout=null;
       try { old?.destroy?.(); } catch(e) { console.warn(e); }
       $("tab-container").replaceChildren();
     }
@@ -2155,6 +2202,7 @@
       updateMusicalOptions(run);
       if(!force && displayedScoreKey===key)return;
       optionsContext=""; const token=++scoreLoadToken; displayedScoreKey="";
+      displayedScoreInfo=null; $("score-heading").hidden=true;
       $("tab-load-status").textContent="Caricamento TAB...";
       const base = `/library/${song.slug}/${run?"benchmarks/"+run.id+"/":""}tabs/${inst}`;
       const bust = `?t=${Date.now()}`;
@@ -2182,6 +2230,9 @@
       }
       const [tex,ascii,syncRes]=files;
       if(token!==scoreLoadToken || song!==currentSong)return;
+      const presentation=scorePresentation(song,inst,run,tex);
+      displayedScoreInfo={...presentation,key};
+      fillScoreHeading($("score-heading"),displayedScoreInfo);
       updateMusicalOptions(run);
       $("auto-midi-sync-status").textContent=run?"Prova comparativa: "+run.actual_engine+" · TAB separata":"";
       $("ascii-container").textContent = ascii;
@@ -2198,7 +2249,7 @@
       for(let attempt=0;attempt<2;attempt++){
         if(token!==scoreLoadToken||song!==currentSong)return;
         try{
-          await renderTexChecked(tex,token);
+          await renderTexChecked(presentation.tex,token);
           if(token!==scoreLoadToken||song!==currentSong)return;
           displayedScoreKey=key;$("tab-load-status").textContent="";return;
         }catch(e){
@@ -2278,7 +2329,7 @@
       if (audioCtx) { try { await audioCtx.close(); } catch {} }
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       buffers = {}; gains = {};
-      optionsContext=""; ++scoreLoadToken; displayedScoreKey=""; ++previewToken; previewBuffer=null; clickBuffer=null; benchmarkRuns=[]; baseSyncPoints=[];
+      optionsContext=""; ++scoreLoadToken; displayedScoreKey=""; displayedScoreInfo=null; $("score-heading").hidden=true; ++previewToken; previewBuffer=null; clickBuffer=null; benchmarkRuns=[]; baseSyncPoints=[];
       outputLimiter=audioCtx.createDynamicsCompressor();
       outputLimiter.threshold.value=-3; outputLimiter.knee.value=3;
       outputLimiter.ratio.value=12; outputLimiter.attack.value=.003; outputLimiter.release.value=.12;
@@ -2385,6 +2436,7 @@
         await loadTab(nextTab);
       } else {
         activeTabKey = null;
+        displayedScoreInfo=null; $("score-heading").hidden=true;
         for(const id of ["dl-xml","dl-mid","dl-txt"])$(id).removeAttribute("href");
         $("dl-zip").href = `/api/songs/${slug}/zip`;
         $("dl-diagnostic").href = `/api/songs/${slug}/zip?diagnostic=true`;
@@ -2783,7 +2835,7 @@
       if(trial){
         const btn=$("regen-apply-btn"), slug=currentSong.slug;if(btn.disabled)return false;btn.disabled=true;
         try{
-          const payload={smart_cleanup:$("smart-cleanup-check").checked,filter_ghost_notes:$("filter-ghost-check").checked,suppress_octaves:$("suppress-octaves-check").checked,strum_grouping:$("strum-grouping-check").checked,merge_sustain:$("merge-sustain-check").checked,adaptive_quantization:$("adaptive-quant-check").checked,bass_tuning:$("bass-tuning-select").value,guitar_tuning:$("guitar-tuning-select").value,bpm_multiplier:Number($("bpm-mult-select").value),downbeat_shift:currentDownbeatShift,midi_offset_ms:Number.isFinite(syncOverride)?syncOverride:Number($("midi-note-offset").value||0)};
+          const payload={...riffPayload(trial,syncOverride),smart_cleanup:$("smart-cleanup-check").checked,filter_ghost_notes:$("filter-ghost-check").checked,suppress_octaves:$("suppress-octaves-check").checked,strum_grouping:$("strum-grouping-check").checked,merge_sustain:$("merge-sustain-check").checked,adaptive_quantization:$("adaptive-quant-check").checked,bass_tuning:$("bass-tuning-select").value,guitar_tuning:$("guitar-tuning-select").value,bpm_multiplier:Number($("bpm-mult-select").value),downbeat_shift:currentDownbeatShift,midi_offset_ms:Number.isFinite(syncOverride)?syncOverride:Number($("midi-note-offset").value||0)};
           $("regen-status").textContent="Rigenerazione prova...";
           const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/benchmarks/${trial.id}/regenerate`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await res.json();if(!res.ok)throw new Error(d.detail);
           if(currentSong?.slug!==slug||$("listen-run").value!==trial.id)return false;
@@ -2800,6 +2852,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            ...riffPayload(null,syncOverride),
             smart_cleanup: uiMode !== "pro" || $("smart-cleanup-check").checked,
             filter_ghost_notes: effectiveCheck("filter-ghost-check"),
             suppress_octaves: effectiveCheck("suppress-octaves-check"),
@@ -2822,6 +2875,7 @@
         const updatedSong = await res.json();
         if (currentSong?.slug !== requestSlug) return false;
         currentSong = updatedSong;
+        optionsContext="";
         renderEnginePills(currentSong);
         renderSectionsBar(currentSong);
         const targetKey = activeTabKey || currentSong.tabs[0];
@@ -2838,22 +2892,165 @@
       }
     };
 
-    $("export-pdf-btn").onclick = () => {
-      if (!currentSong || !activeTabKey) {
-        alert("Carica o genera prima una tablatura/spartito da esportare in PDF.");
-        return;
+    function scorePresentation(song,inst,run,tex) {
+      // Read only generated header fields; never change bars, notes or sources.
+      const fields={};
+      const source=tex.split("\n");
+      const boundary=source.findIndex(line=>line.trim()===".");
+      const cleaned=source.filter((line,i)=>{
+        if(boundary<0 || i>=boundary)return true;
+        const m=line.match(/^\s*\\(title|subtitle|artist)\s+"([^"]*)"\s*$/);
+        if(!m)return true;
+        fields[m[1]]=m[2];return false;
+      }).join("\n");
+      const labels={guitar_distorted:"Chitarra Distorta",guitar_clean:"Chitarra Pulita",guitar_acoustic:"Chitarra Acustica",trumpet:"Tromba",sax:"Sax"};
+      const track=source.find(line=>/^\s*\\track\s+"/.test(line))?.match(/^\s*\\track\s+"([^"]*)"/)?.[1];
+      const label=labels[inst] || song.tab_labels?.[inst] || fields.subtitle || track || STEM_DISPLAY_NAMES[inst] || inst;
+      let title=fields.title || song.title || song.slug;
+      const suffixes=[label,song.tab_labels?.[inst],fields.subtitle,track].filter(Boolean);
+      for(const suffix of suffixes)if(title.endsWith(" ("+suffix+")")){title=title.slice(0,-suffix.length-3);break;}
+      const byTab=song.transcriber_by_tab||{};
+      const timbre=/^guitar_(clean|distorted|acoustic)$/.test(inst);
+      const inherited=timbre && /^MuScriptor\b/i.test(byTab.guitar||"") ? byTab.guitar : null;
+      const engine=run ? run.actual_engine : (byTab[inst] || inherited ||
+        ((song.tabs||[]).length===1 ? song.engines?.transcriber : null));
+      return {tex:cleaned,title,artist:fields.artist||"",label,engine:engine||"Trascrittore non registrato"};
+    }
+
+    function fillScoreHeading(heading,info) {
+      heading.replaceChildren();
+      for(const [cls,value] of [["score-title",info.title],["score-provenance",info.label+" · "+info.engine],["score-artist",info.artist]]){
+        if(!value)continue;
+        const el=heading.ownerDocument.createElement("div");el.className=cls;el.textContent=value;heading.appendChild(el);
       }
-      if (!asciiMode && alphaApi && typeof alphaApi.print === "function") {
-        alphaApi.print();
-      } else {
-        const w = window.open("", "_blank");
-        if (!w) { alert("Consenti i popup per esportare in PDF."); return; }
-        const txt = $("ascii-container").textContent || "";
-        w.document.write(`<html><head><title>${currentSong.title} - ${activeTabKey}</title><style>body{font-family:monospace;white-space:pre;font-size:11px;padding:16px;}</style></head><body>${txt.replace(/</g, "&lt;")}</body></html>`);
-        w.document.close();
-        w.focus();
-        w.print();
+      heading.hidden=false;
+    }
+
+    function capturePrintLayout(api) {
+      const renderer=api.renderer;
+      if(!renderer?.partialRenderFinished?.on)return;
+      const start=()=>{if(api===alphaApi)printLayout={api,chunks:new Map(),expected:new Set(),width:0,ready:false};};
+      // Reset also on viewport resize; never mix SVG chunks from different layouts.
+      if(renderer.preRender?.on)renderer.preRender.on(start);
+      else api.renderStarted?.on(start);
+      renderer.partialLayoutFinished?.on(r=>{
+        if(printLayout?.api===api && r?.id!=null && r.width>0 && r.height>0)printLayout.expected.add(r.id);
+      });
+      renderer.partialRenderFinished.on(r=>{
+        const layout=printLayout;
+        if(api!==alphaApi || layout?.api!==api || typeof r?.renderResult!=="string")return;
+        if(![r.x,r.y,r.width,r.height].every(Number.isFinite) || r.width<=0 || r.height<=0)return;
+        layout.chunks.set(r.id??(r.x+":"+r.y),{x:r.x,y:r.y,width:r.width,height:r.height,svg:r.renderResult});
+      });
+      api.renderFinished.on(r=>{
+        const layout=printLayout;
+        if(api!==alphaApi || layout?.api!==api)return;
+        layout.width=Number(r?.totalWidth)||0;layout.ready=true;
+      });
+      start();
+    }
+
+    async function waitForPrintLayout(api,key) {
+      const end=Date.now()+10000;
+      do{
+        if(api!==alphaApi || key!==displayedScoreKey)throw new Error("TAB cambiata: ripeti la stampa.");
+        const layout=printLayout;
+        if(layout?.api===api && layout.ready && layout.chunks.size &&
+           [...layout.expected].every(id=>layout.chunks.has(id)))return layout;
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }while(Date.now()<end);
+      throw new Error("Grafica completa non ancora disponibile: usa Ricarica TAB e riprova.");
+    }
+
+    function printScoreRows(doc,layout) {
+      const ns="http://www.w3.org/2000/svg";
+      const chunks=[...layout.chunks.values()].sort((a,b)=>a.y-b.y||a.x-b.x);
+      const width=Math.max(layout.width,...chunks.map(c=>c.x+c.width));
+      const rows=[];
+      // A staff system can be emitted in several horizontal chunks. Group
+      // those at overlapping vertical positions without changing bar layout.
+      for(const chunk of chunks){
+        let row=rows[rows.length-1];
+        if(!row || chunk.y>=row.bottom-.01){
+          row={top:chunk.y,bottom:chunk.y+chunk.height,chunks:[]};rows.push(row);
+        }
+        row.bottom=Math.max(row.bottom,chunk.y+chunk.height);
+        row.chunks.push(chunk);
       }
+      const root=doc.createElement("main");
+      root.className="print-score";
+      for(let i=0;i<rows.length;i++){
+        const row=rows[i], top=i===0?Math.min(0,row.top):row.top;
+        const bottom=Math.max(row.bottom,rows[i+1]?.top??row.bottom);
+        const outer=doc.createElementNS(ns,"svg");
+        outer.setAttribute("viewBox",`0 ${top} ${width} ${bottom-top}`);
+        outer.setAttribute("width",String(width));outer.setAttribute("height",String(bottom-top));
+        outer.classList.add("print-system");
+        for(const chunk of row.chunks){
+          const parsed=new DOMParser().parseFromString(chunk.svg,"image/svg+xml").documentElement;
+          if(parsed.localName!=="svg")throw new Error("Formato SVG della TAB non disponibile.");
+          const node=doc.importNode(parsed,true);
+          node.setAttribute("x",String(chunk.x));node.setAttribute("y",String(chunk.y));
+          node.setAttribute("width",String(chunk.width));node.setAttribute("height",String(chunk.height));
+          outer.appendChild(node);
+        }
+        root.appendChild(outer);
+      }
+      return root;
+    }
+
+    async function openScorePrint(w,info,layout,ascii) {
+      // Copy the same renderer fonts, not a second alphaTab instance.
+      const doc=w.document;
+      doc.open();doc.write("<!doctype html><html><head><meta charset='utf-8'></head><body></body></html>");doc.close();
+      doc.title=info.title+" - "+info.label;
+      const base=doc.createElement("base");base.href=document.baseURI;doc.head.appendChild(base);
+      const styles=[];
+      for(const original of document.querySelectorAll("style,link[rel='stylesheet']")){
+        const copy=doc.importNode(original,true);
+        if(copy.tagName==="LINK")styles.push(new Promise(resolve=>{copy.onload=copy.onerror=resolve;}));
+        doc.head.appendChild(copy);
+      }
+      const css=doc.createElement("style");
+      css.textContent=`
+        @page { margin:10mm; }
+        html,body { background:#fff!important; color:#111!important; margin:0!important; padding:0!important; width:auto!important; min-width:0!important; max-width:none!important; overflow:visible!important; }
+        .score-heading { break-after:avoid; page-break-after:avoid; }
+        .print-score { width:100%; margin:0; }
+        .print-system { display:block; width:100%; height:auto; break-inside:avoid; page-break-inside:avoid; }
+        .print-text { font:11px/1.4 monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+      `;
+      doc.head.appendChild(css);
+      const header=doc.createElement("header");header.className="score-heading";fillScoreHeading(header,info);doc.body.appendChild(header);
+      if(layout)doc.body.appendChild(printScoreRows(doc,layout));
+      else {const pre=doc.createElement("pre");pre.className="print-text";pre.textContent=ascii;doc.body.appendChild(pre);}
+      if(document.fonts && doc.fonts)for(const font of document.fonts){try{doc.fonts.add(font);}catch{}}
+      await Promise.race([Promise.all(styles),new Promise(resolve=>setTimeout(resolve,3000))]);
+      doc.body.getBoundingClientRect();
+      if(doc.fonts)await doc.fonts.ready;
+      if(w.closed)return;
+      // Runs both on completion and cancellation of the native print dialog.
+      const close=()=>{if(!w.closed)w.close();};
+      w.addEventListener("afterprint",close,{once:true});
+      w.focus();w.print();
+    }
+
+    $("export-pdf-btn").onclick = async () => {
+      const song=currentSong,run=benchmarkRuns.find(r=>r.id===$("listen-run").value),tab=run?.tab||activeTabKey;
+      const key=song&&tab?`${song.slug}:${run?.id||"active"}:${tab}`:"";
+      const info=displayedScoreInfo,api=alphaApi,graphic=!asciiMode;
+      if(!key || info?.key!==key || (graphic && (!api || displayedScoreKey!==key))){
+        alert("Carica la TAB da esportare e attendi il completamento del rendering.");return;
+      }
+      const w=window.open("","_blank");
+      if(!w){alert("Consenti i popup per esportare in PDF.");return;}
+      const btn=$("export-pdf-btn");btn.disabled=true;
+      try{
+        w.document.body.textContent="Preparazione PDF...";
+        const layout=graphic?await waitForPrintLayout(api,key):null;
+        if(!w.closed)await openScorePrint(w,info,layout,$("ascii-container").textContent||"");
+      }catch(e){if(!w.closed)w.close();alert("Stampa PDF: "+e.message);}
+      finally{btn.disabled=false;}
     };
 
 

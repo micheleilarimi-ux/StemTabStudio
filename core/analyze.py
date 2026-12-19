@@ -1644,6 +1644,20 @@ def _write_tab_outputs(
                     # A nonzero/manual offset is a setting, not a sync proof.
                     confirmed=enabled and verify_first_attack(source,midi_data,midi_offset_ms,midi_instruments).get("confirmed",False)
                 profile["debleed"]=inspect_pair(source,tab_key,midi_data,midi_offset_ms,midi_instruments,enabled=enabled,sync_confirmed=confirmed)
+        if tab_key=="guitar_distorted" and opts.get("muscriptor_riff_engine"):
+            from guitar_riff import inspect as inspect_riff
+            if bpm_multiplier!=1.0 or downbeat_shift!=0:
+                profile["riff_refinement"]={"status":"unsupported_grid"}
+            else:
+                proof,beats,downbeats=inspect_riff(source,midi_data,midi_instruments,combined,midi_offset_ms,beats,downbeats,bpm,opts,profile)
+                profile["riff_refinement"]=proof
+                if proof.get("grid_repairs") and sections:
+                    # Only the derived distorted TAB changes; shared rhythm.json
+                    # and the other instruments keep their existing anchors.
+                    duration=opts.get("guitar_audio_duration")
+                    grid,meter,_=build_sixteenth_timeline([t for t in beats if t<duration],[t for t in downbeats if t<duration],bpm,duration)
+                    starts=list(grid[::meter*4])
+                    sections=[dict(sec,bar=min(range(len(starts)),key=lambda j:abs(starts[j]-float(sec["start_sec"])))) if "start_sec" in sec else dict(sec) for sec in sections]
         opts["guitar_tail_profile"]=profile
         # Match the saved, shifted MIDI timeline. Do not shorten the shared grid.
         guard=diagnostics(profile,midi_data,midi_offset_ms,opts.get("guitar_audio_duration"),opts.get("filter_ghost_notes",True),midi_instruments)
@@ -1743,9 +1757,11 @@ def _resolve_cleanup_options(
     detect_articulations: Optional[bool] = None,
     adaptive_quantization: Optional[bool] = None,
     smart_cleanup: Optional[bool] = None,
+    guitar_riff_refinement: Optional[bool] = None,
 ) -> dict:
     return {
         "smart_cleanup": bool(base.get("smart_cleanup", False)) if smart_cleanup is None else bool(smart_cleanup),
+        "guitar_riff_refinement": bool(base.get("guitar_riff_refinement", False)) if guitar_riff_refinement is None else bool(guitar_riff_refinement),
         "filter_ghost_notes": base.get("filter_ghost_notes", True) if filter_ghost_notes is None else bool(filter_ghost_notes),
         "suppress_octaves": base.get("suppress_octaves", True) if suppress_octaves is None else bool(suppress_octaves),
         "merge_sustain": base.get("merge_sustain", False) if merge_sustain is None else bool(merge_sustain),
@@ -2453,9 +2469,11 @@ def regenerate_song_tabs(
     smart_cleanup: Optional[bool] = None,
     auto_prepare: bool = False,
     auto_sections: bool = False,
+    guitar_riff_refinement: Optional[bool] = None,
+    guitar_riff_confirm_offset_ms: Optional[int] = None,
 ) -> dict:
     """
-    Rigenera istantaneamente (< 1 sec) tutte le tablature e gli spartiti di un brano
+    Rigenera tutte le tablature e gli spartiti di un brano
     già in libreria rileggendo i file .mid salvati, senza ripetere BS-RoFormer o MuScriptor.
     """
     song_dir = LIBRARY_DIR / slug
@@ -2469,6 +2487,7 @@ def regenerate_song_tabs(
         meta.get("cleanup_options") or {},
         filter_ghost_notes, suppress_octaves, merge_sustain, strum_grouping, detect_articulations, adaptive_quantization,
         True if auto_prepare and smart_cleanup is None and "smart_cleanup" not in (meta.get("cleanup_options") or {}) else smart_cleanup,
+        guitar_riff_refinement,
     )
 
     old_tunings = meta.get("tunings") or {}
@@ -2527,6 +2546,9 @@ def regenerate_song_tabs(
             sections=_normalize_sections_with_timing(remapped,beats,downbeats,bpm,eff_mult,eff_shift,duration)
             meta["sections"]=sections
     midi_offsets=dict(meta.get("midi_offsets_ms") or {})
+    old_riff_offset=int(midi_offsets.get("guitar_distorted",0))
+    if guitar_riff_confirm_offset_ms is not None and (midi_offset_tab!="guitar_distorted" or int(guitar_riff_confirm_offset_ms)!=old_riff_offset or (midi_offset_ms is not None and int(midi_offset_ms)!=old_riff_offset)):
+        raise ValueError("Prima applica il nuovo offset, ascolta e poi conferma Smart Riff.")
     if midi_offset_ms is not None:
         if midi_offset_tab not in meta.get("tabs",[]):
             raise ValueError("Seleziona una tablatura valida per l'offset MIDI.")
@@ -2585,6 +2607,12 @@ def regenerate_song_tabs(
             continue
 
         if kind == "tab":
+            tab_opts=options_for_engine(dict(cleanup_opts,guitar_treated_audio=guitar_treated_audio(meta,tab_key)), (meta.get("transcriber_by_tab") or {}).get(tab_key, ""))
+            if tab_key=="guitar_distorted":
+                from guitar_riff import authorize,eligible
+                from guitar_cleanup import stem_path
+                tab_opts["guitar_riff_authorized"]=authorize(meta,midi_path,stem_path(song_dir,tab_key),tabs_dir/"guitar.mid",
+                    int(midi_offsets.get(tab_key,0)),old_riff_offset,guitar_riff_confirm_offset_ms,eligible(tab_key,tab_opts))
             _write_tab_outputs(
                 tabs_dir=tabs_dir,
                 tab_key=tab_key,
@@ -2597,12 +2625,16 @@ def regenerate_song_tabs(
                 beats=beats,
                 downbeats=downbeats,
                 title=title,
-                cleanup_options=options_for_engine(dict(cleanup_opts,guitar_treated_audio=guitar_treated_audio(meta,tab_key)), (meta.get("transcriber_by_tab") or {}).get(tab_key, "")),
+                cleanup_options=tab_opts,
                 sections=sections,
                 bpm_multiplier=eff_mult,
                 downbeat_shift=eff_shift,
                 midi_offset_ms=int(midi_offsets.get(tab_key,0)),
             )
+            if tab_key=="guitar_distorted":
+                from guitar_cleanup import load
+                from guitar_riff import summary
+                meta["guitar_riff_result"]=summary(load(midi_path).get("riff_refinement"))
         else:
             tr_cfg = get_wind_transposition(base_inst, preset) if base_inst in ("trumpet", "sax") else None
             _write_score_outputs(
@@ -2924,6 +2956,9 @@ def transcribe_instrument_for_song(
                 )
 
             meta.setdefault("transcriber_by_tab", {})[tab_key]=trans_engine_used
+            if tab_key in ("guitar", "guitar_distorted"):
+                meta.pop("guitar_riff_consent", None)
+                meta.pop("guitar_riff_result", None)
             if not trans_engine_used.startswith("Dettato"):
                 from dettato_engine import artifact_paths
                 for artifact in artifact_paths(midi_out): artifact.unlink(missing_ok=True)
