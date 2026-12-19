@@ -1,4 +1,5 @@
 import concurrent.futures
+from functools import wraps
 import io
 import json
 import os
@@ -42,11 +43,12 @@ WIN_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LIBRARY_DIR.mkdir(exist_ok=True)
 ensure_ffmpeg_in_path()
 
-app = FastAPI(title="Stem & Tab Studio v3.11.7 Pro")
+app = FastAPI(title="Stem & Tab Studio v3.11.8 Pro")
 
 executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 jobs: dict[str, dict] = {}
 job_cancel_events: dict[str, threading.Event] = {}
+_song_operation_lock = threading.RLock()
 shutdown_callback: Optional[Callable[[], None]] = None
 
 PUBLIC_CONFIG_KEYS = (
@@ -226,6 +228,20 @@ def _parse_str_list(val: Optional[str]) -> Optional[list[str]]:
     return [x.strip() for x in val.split(",") if x.strip()]
 
 
+def _serialized_song_operation(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with _song_operation_lock:
+            return fn(*args, **kwargs)
+    return wrapped
+
+
+def _require_idle():
+    if any(job["status"] in ("queued", "running") for job in jobs.copy().values()):
+        raise HTTPException(409, "Attendi la conclusione delle elaborazioni in corso.")
+
+
+@_serialized_song_operation
 def _create_job(message: str, initial_progress: int = 2) -> str:
     # Mantieni pulito il dizionario in memoria rimuovendo i job completati più vecchi
     if len(jobs) > 40:
@@ -472,6 +488,7 @@ def transcribe_song_instrument(slug: str, payload: TranscribeInstrumentRequest):
 
 
 @app.post("/api/songs/{slug}/auto-midi-sync/{tab}")
+@_serialized_song_operation
 def auto_midi_sync(slug: str, tab: str, smart_cleanup: bool = False, detect_slides: bool = False):
     from midi_sync import estimate_song_offset
     song_dir = _get_song_dir_or_404(slug)
@@ -484,6 +501,7 @@ def auto_midi_sync(slug: str, tab: str, smart_cleanup: bool = False, detect_slid
 
 
 @app.post("/api/songs/{slug}/regenerate")
+@_serialized_song_operation
 def regenerate_song(slug: str, payload: RegenerateRequest):
     try:
         return regenerate_song_tabs(slug=slug, **payload.model_dump())
@@ -493,8 +511,24 @@ def regenerate_song(slug: str, payload: RegenerateRequest):
         raise HTTPException(status_code=500, detail=str(exc))
 
 
+@app.post("/api/songs/{slug}/reset-transcriptions")
+@_serialized_song_operation
+def reset_song_transcriptions(slug: str, confirm: bool = False):
+    from transcription_reset import reset_transcriptions
+    if not confirm:
+        raise HTTPException(400, "Conferma l'azzeramento delle trascrizioni.")
+    _require_idle()
+    song_dir = _get_song_dir_or_404(slug)
+    try:
+        return reset_transcriptions(song_dir)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(400, f"Azzeramento non completato: {exc}")
+
+
 @app.delete("/api/songs/{slug}")
+@_serialized_song_operation
 def delete_song(slug: str):
+    _require_idle()
     song_dir = _get_song_dir_or_404(slug)
     shutil.rmtree(song_dir, ignore_errors=True)
     return {"deleted": slug}
@@ -621,6 +655,7 @@ class BenchmarkRequest(BaseModel):
 
 
 @app.get("/api/songs/{slug}/benchmarks")
+@_serialized_song_operation
 def list_benchmarks(slug: str):
     from midi_benchmark import list_runs, TABS, stem_for
     song_dir = _get_song_dir_or_404(slug)
@@ -669,6 +704,7 @@ def start_benchmark(slug: str, payload: BenchmarkRequest):
 
 
 @app.post("/api/songs/{slug}/benchmarks/{run}/regenerate")
+@_serialized_song_operation
 def regenerate_benchmark(slug: str, run: str, refine: Optional[bool]=None, payload: Optional[RegenerateRequest]=None, debleed: Optional[bool]=None, confirm_debleed_offset_ms: Optional[int]=None):
     from benchmark_regenerate import rebuild
     if len(run)!=32 or any(c not in "0123456789abcdef" for c in run):
@@ -678,6 +714,7 @@ def regenerate_benchmark(slug: str, run: str, refine: Optional[bool]=None, paylo
 
 
 @app.post("/api/songs/{slug}/benchmarks/{run}/auto-midi-sync")
+@_serialized_song_operation
 def sync_benchmark(slug: str, run: str, smart_cleanup: bool=True):
     from benchmark_regenerate import estimate_trial
     if len(run)!=32 or any(c not in "0123456789abcdef" for c in run): raise HTTPException(400,"Identificativo prova non valido.")
@@ -686,6 +723,7 @@ def sync_benchmark(slug: str, run: str, smart_cleanup: bool=True):
 
 
 @app.get("/api/songs/{slug}/midi-preview/{tab}/{variant}")
+@_serialized_song_operation
 def midi_preview(slug: str, tab: str, variant: str, run: Optional[str]=None):
     from midi_player import preview_wav_info
     song_dir=_get_song_dir_or_404(slug)

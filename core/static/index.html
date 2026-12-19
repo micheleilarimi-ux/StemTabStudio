@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Stem &amp; Tab Studio v3.11.7 Pro</title>
+  <title>Stem &amp; Tab Studio v3.11.8 Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
   <style>
     :root {
@@ -450,7 +450,7 @@
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="row">
-      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.11.7 PRO</span></h1>
+      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.11.8 PRO</span></h1>
       <span id="hw-badge" class="badge">Connessione...</span>
       <span id="hf-badge" class="badge" style="display:none;cursor:pointer;" title="Clicca per configurare il token Hugging Face"></span>
     </div>
@@ -653,7 +653,8 @@
     <div class="row">
       <select id="song-select" style="flex: 1; min-width: 220px;"></select>
       <button id="load-btn" class="primary">▶ Carica Brano</button>
-      <button id="del-btn" class="danger" title="Elimina brano">🗑</button>
+      <button id="reset-transcriptions-btn" title="Mantieni STEM e ritmo, azzera MIDI, TAB e comparatore">Azzera MIDI e TAB</button>
+      <button id="del-btn" class="danger" title="Elimina tutto il brano, inclusi gli STEM">🗑</button>
     </div>
     <div id="status" class="muted" style="margin-top: 8px;">Seleziona un brano elaborato per ascoltare gli stem e avviare la trascrizione.</div>
     <div id="engine-pills" class="engine-pills"></div>
@@ -2257,7 +2258,7 @@
       if(available && Object.values(info.stats||{}).some(s=>s.rms_dbfs < -65))$("guitar-ai-status").textContent+=" Attenzione: una parte è silenziosa; scegli solo quella udibile.";
       return select.value;
     }
-    async function loadSong(preferredGuitarMode) {
+    async function loadSong(preferredGuitarMode, skipPrepare=false) {
       const slug = $("song-select").value;
       if (!slug) return;
       const previousTab=currentSong?.slug===slug ? activeTabKey : null;
@@ -2267,7 +2268,7 @@
 
       currentSong = await (await fetch(`/api/songs/${slug}`)).json();
       let prepareError="";
-      if (songNeedsPreparation(currentSong)) {
+      if (!skipPrepare && songNeedsPreparation(currentSong)) {
         $("status").textContent = "Aggiornamento notazione e analisi automatica...";
         try { currentSong=await prepareSong(currentSong); }
         catch(e) { prepareError="Aggiornamento: "+e.message; }
@@ -2384,6 +2385,13 @@
         await loadTab(nextTab);
       } else {
         activeTabKey = null;
+        for(const id of ["dl-xml","dl-mid","dl-txt"])$(id).removeAttribute("href");
+        $("dl-zip").href = `/api/songs/${slug}/zip`;
+        $("dl-diagnostic").href = `/api/songs/${slug}/zip?diagnostic=true`;
+        $("midi-note-offset").value=0;
+        $("auto-midi-sync-status").textContent="";
+        $("tab-load-status").textContent="";
+        $("trial-options-notice").style.display="none";
         resetScoreRenderer();
         $("tab-buttons").innerHTML = "";
         $("tab-container").innerHTML = "<div style='padding:30px;text-align:center;color:#475569;font-size:14px;'>Nessuna tablatura ancora generata per questo brano.<br>Usa <strong>Passaggio 2 → Trascrivi Ora</strong> per generare lo strumento desiderato.</div>";
@@ -2417,11 +2425,39 @@
       }catch(e){btn.disabled=false;$("ondemand-run-btn").disabled=false;$("guitar-audio-select").disabled=false;$("ondemand-status").textContent=e.message;}
     };
     $("load-btn").onclick = loadSong;
+    $("reset-transcriptions-btn").onclick = async () => {
+      const slug=$("song-select").value, btn=$("reset-transcriptions-btn");
+      if(!slug || btn.disabled)return;
+      if(activeAnalysisJobId || activeOnDemandJobId || benchmarkJob || prepareInFlight){
+        $("status").textContent="Attendi la conclusione delle elaborazioni in corso."; return;
+      }
+      if(!confirm(`Azzerare MIDI, tablature e tutte le prove del comparatore di "${$("song-select").selectedOptions[0].textContent}"?\n\nSTEM, RoFormer e griglia ritmica restano. Le vecchie trascrizioni saranno conservate in una copia di recupero locale.`))return;
+      const mode=currentSong?.slug===slug?$("guitar-audio-select").value:undefined;
+      btn.disabled=true;
+      pausePlayback(true);
+      $("status").textContent="Azzeramento delle trascrizioni...";
+      let resetDone=false;
+      try {
+        const res=await fetch(`/api/songs/${encodeURIComponent(slug)}/reset-transcriptions?confirm=true`,{method:"POST"});
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.detail||"Azzeramento non riuscito.");
+        resetDone=true;
+        await initLibrary(slug);
+        // Invalida subito i riferimenti alle prove precedenti.
+        benchmarkRuns=[]; $("bench-results").replaceChildren();
+        $("listen-run").replaceChildren(new Option("Tab attiva",""));
+        activeTabKey=null;
+        await loadSong(mode,true);
+        $("status").textContent="MIDI, TAB e comparatore azzerati. STEM e ritmo conservati: puoi trascrivere di nuovo.";
+      }catch(e){$("status").textContent=resetDone?"Azzeramento riuscito; ricarica il brano. "+e.message:"Azzeramento: "+e.message;}
+      finally{btn.disabled=false;}
+    };
     $("del-btn").onclick = async () => {
       const slug = $("song-select").value;
-      if (!slug || !confirm(`Eliminare '${slug}' dalla libreria?`)) return;
+      if (!slug || !confirm(`Eliminare definitivamente '${slug}' dalla libreria, inclusi tutti gli STEM (anche RoFormer)?`)) return;
       pausePlayback(true);
-      await fetch(`/api/songs/${slug}`, { method: "DELETE" });
+      const res=await fetch(`/api/songs/${encodeURIComponent(slug)}`, { method: "DELETE" });
+      if(!res.ok){const data=await res.json();$("status").textContent=data.detail||"Eliminazione non riuscita.";return;}
       $("transcribe-panel").style.display = "none";
       $("transport-card").style.display = "none";
       $("mixer-card").style.display = "none";
