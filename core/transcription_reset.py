@@ -93,13 +93,25 @@ def reset_transcriptions(song_dir):
             os.replace(pending_rhythm, rhythm_file)
             replaced_rhythm = True
         os.replace(pending_meta, meta_file)
-    except Exception:
+    except Exception as exc:
+        failed = []
         if replaced_rhythm:
-            restore = backup / ".restore_rhythm.json"
-            restore.write_bytes(old_rhythm)
-            os.replace(restore, rhythm_file)
+            try:
+                restore = backup / ".restore_rhythm.json"
+                restore.write_bytes(old_rhythm)
+                os.replace(restore, rhythm_file)
+            except OSError as error:
+                failed.append(f"{rhythm_file}: {error}")
         for path in reversed(moved):
-            os.replace(backup / path.name, path)
+            try:
+                os.replace(backup / path.name, path)
+            except OSError as error:
+                failed.append(f"{path}: {error}")
+        if failed:
+            raise OSError(
+                f"Rollback incompleto dopo: {exc}. Percorsi non ripristinati: "
+                f"{'; '.join(failed)}. Backup conservato per recupero manuale: {backup}"
+            ) from exc
         shutil.rmtree(backup)
         raise
     return {"meta": updated, "backup": backup.relative_to(root).as_posix()}

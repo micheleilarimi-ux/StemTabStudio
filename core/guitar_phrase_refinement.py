@@ -30,7 +30,8 @@ def _power(env):
 def phrase_bleed(notes, blocked, own, peer, sr, a, b, step, harmonic):
     """Minimum three adjacent mono/dyad attacks with independent acoustic
     support in the opposite stem. Flag weaker evidence but never delete an
-    entire phrase wholesale. Full-span pitch checks veto strong target notes.
+    entire phrase wholesale. Note-span RMS and overlapping spectral samples
+    veto strong target notes.
     """
     out=[]; review=[]; chain=[]
     groups=_groups(notes)
@@ -47,6 +48,9 @@ def phrase_bleed(notes, blocked, own, peer, sr, a, b, step, harmonic):
                 l,r=_power(x),_power(y)
                 if l is None or r is None or r-l<15 or r < -39:continue
                 margin=min(.06,(e-s)*.30)
+                # The harmonic callback uses 100 ms FFT windows. At 100 ms
+                # note duration the three centers span only 40 ms: retain all
+                # veto checks, but do not treat them as independent pitch evidence.
                 times=np.linspace(s+margin,e-margin,min(10,max(3,int((e-s)/.1))))
                 u=[harmonic(own,sr,t,p) for t in times];v=[harmonic(peer,sr,t,p) for t in times]
                 if any(z is None for z in u+v):continue
@@ -96,7 +100,15 @@ def short_releases(notes, blocked, env, step):
         if len(valid)<2:continue
         period=float(np.median(valid))
         if sum(abs(d-period)<=.15*period for d in valid)<2:continue
-        if i and i+1<len(groups) and not any(abs(d-period)<=.15*period or abs(d-2*period)<=.18*period for d in (s-starts[i-1],starts[i+1]-s)):continue
+        # A consecutive chord triple must include this attack. Allow triples
+        # on either side at phrase boundaries, and double periods as before.
+        def regular(d):
+            return abs(d-period)<=.15*period or abs(d-2*period)<=.18*period
+        if not any(
+            all(chord(groups[j]) for j in range(k,k+3))
+            and all(regular(starts[j+1]-starts[j]) for j in range(k,k+2))
+            for k in range(max(0,i-2),min(i,len(groups)-3)+1)
+        ):continue
         if not any(chord(groups[j]) and len({n[2] for n in group}&{n[2] for n in groups[j]})>=2 for j in range(max(0,i-2),min(len(groups),i+3)) if i!=j):continue
         ends=[n[1] for n in group]
         if max(ends)-min(ends)>.065 or min(ends)-s<.70*period:continue
