@@ -43,7 +43,7 @@ WIN_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 LIBRARY_DIR.mkdir(exist_ok=True)
 ensure_ffmpeg_in_path()
 
-app = FastAPI(title="Stem & Tab Studio v3.12.0 Pro")
+app = FastAPI(title="Stem & Tab Studio v3.12.1 Pro")
 
 executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 jobs: dict[str, dict] = {}

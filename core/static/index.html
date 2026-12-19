@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Stem &amp; Tab Studio v3.12.0 Pro</title>
+  <title>Stem &amp; Tab Studio v3.12.1 Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@latest/dist/alphaTab.min.js"></script>
   <style>
     :root {
@@ -454,7 +454,7 @@
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="row">
-      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.12.0 PRO</span></h1>
+      <h1>🎸 Stem &amp; Tab Studio <span style="font-size:12px;color:#60a5fa;font-weight:700;">v3.12.1 PRO</span></h1>
       <span id="hw-badge" class="badge">Connessione...</span>
       <span id="hf-badge" class="badge" style="display:none;cursor:pointer;" title="Clicca per configurare il token Hugging Face"></span>
     </div>
@@ -2119,7 +2119,8 @@
       if(proof.status==="checked"){
         const bars=(proof.riff_bars||[]).map(x=>x.bar).filter(Number.isInteger);
         const reviews=(proof.review||[]).map(x=>Number.isInteger(x.bar)?String(x.bar):Number.isFinite(x.start_sec)?x.start_sec.toFixed(2)+" s":"").filter(Boolean);
-        return "Smart Riff: "+(proof.timbre_removed||0)+" note escluse · "+(proof.chord_recovered||0)+" recuperate · "+(proof.grid_repairs||[]).length+" zone ritmiche · "+(bars.length?"battute "+bars.join(", "):"nessun riff corretto")+(reviews.length?" · Da ascoltare: "+reviews.join(", "):"");
+        const repetitions=(proof.repeat_phrases||[]).filter(x=>Array.isArray(x.first)&&x.first.length===2&&Array.isArray(x.second)&&x.second.length===2).map(x=>x.first.join("–")+" ↔ "+x.second.join("–"));
+        return "Smart Riff: "+(proof.timbre_removed||0)+" note escluse · "+(proof.chord_recovered||0)+" recuperate · "+(proof.grid_repairs||[]).length+" zone ritmiche · "+(bars.length?"battute "+bars.join(", "):"nessun riff corretto")+(reviews.length?" · Da ascoltare: "+reviews.join(", "):"")+(repetitions.length?" · Frasi simili da verificare: "+repetitions.join("; "):"");
       }
       return {disabled:"Smart Riff disattivato.",sync_review:"Smart Riff in attesa di conferma della sincronia: ascolta, poi Applica.",no_matching_source:"Smart Riff: MIDI separato non corrispondente al MIDI completo.",unsupported_grid:"Smart Riff: richiede BPM e fase originali.",meter_unsupported:"Smart Riff: metro non supportato.",unavailable:"Smart Riff: evidenza audio non disponibile."}[proof.status]||"Smart Riff non applicato: "+proof.status;
     }

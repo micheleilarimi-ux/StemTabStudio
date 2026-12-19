@@ -457,7 +457,9 @@ def inspect(source,midi,instruments,combined_path,offset,beats,downbeats,bpm,opt
         gs=_groups(interim)
         if len(gs)>1 and cutoff_sec and cutoff_sec-gs[-1][0][0]<.9 and _pitches(gs[-1])==_pitches(gs[-2]):
             more.append(dict(type='tail_repeat',start_sec=round(gs[-1][0][0],3)))
-        result.update(status='checked',grid_repairs=repairs,timbre_removed=len(removed),chord_recovered=len(added),riff_bars=bars,review=(review+more)[:60],
+        from guitar_repeat import find_repeated_phrases
+        phrases=find_repeated_phrases([n for n in final if n[0]+n[1]<=limit],times)
+        result.update(status='checked',grid_repairs=repairs,timbre_removed=len(removed),chord_recovered=len(added),riff_bars=bars,repeat_phrases=phrases,review=(review+more)[:60],
                       input_hash=_fingerprint(raw),sync_pitch_support=round(supported/len(sample),3))
         # Persist only the exact note replacements, not a second full MIDI.
         orig=Counter(_key(n) for n in raw); dest=Counter(_key(n) for n in final)
